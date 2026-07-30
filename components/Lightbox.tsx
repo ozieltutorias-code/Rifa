@@ -30,11 +30,21 @@ export function Lightbox({ asset, onClose, onAnimate, onRemix, onDelete }: Light
       role="presentation"
     >
       <div
-        className="glass scrollbar-slim max-h-[92dvh] w-full max-w-5xl overflow-y-auto rounded-3xl p-4 sm:p-6"
+        className="glass scrollbar-slim relative max-h-[92dvh] w-full max-w-5xl overflow-y-auto rounded-3xl p-4 sm:p-6"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
+        <div className="mb-2 flex justify-end lg:mb-0">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-sm text-white/60 transition hover:bg-white/15 hover:text-white lg:absolute lg:right-6 lg:top-6 lg:z-10"
+          >
+            ✕
+          </button>
+        </div>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="overflow-hidden rounded-2xl bg-black">
             {asset.videoFile ? (
@@ -58,7 +68,7 @@ export function Lightbox({ asset, onClose, onAnimate, onRemix, onDelete }: Light
           </div>
 
           <div className="flex flex-col gap-4">
-            <p className="text-sm leading-relaxed text-white/85">{asset.prompt}</p>
+            <p className="text-sm leading-relaxed text-white/85 lg:pr-9">{asset.prompt}</p>
 
             <dl className="grid grid-cols-2 gap-y-2 text-xs text-white/50">
               <dt>Resolução</dt>

@@ -10,7 +10,7 @@ export function JobTile({ job, onDismiss }: { job: Job; onDismiss?: (job: Job) =
   return (
     <div
       style={{ aspectRatio: `${dimensions.width} / ${dimensions.height}` }}
-      className="animate-rise relative w-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"
+      className="animate-rise relative w-full max-h-[34rem] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"
     >
       {!failed && <div className="shimmer absolute inset-0" />}
 

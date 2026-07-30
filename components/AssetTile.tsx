@@ -31,7 +31,7 @@ export function AssetTile({ asset, onOpen }: { asset: Asset; onOpen: (asset: Ass
       onFocus={preview}
       onBlur={stopPreview}
       style={{ aspectRatio: `${asset.width} / ${asset.height}` }}
-      className="group animate-rise relative w-full overflow-hidden rounded-2xl border border-white/10 bg-black/40 text-left transition hover:border-white/25 hover:shadow-2xl hover:shadow-black/60"
+      className="group animate-rise relative w-full max-h-[34rem] overflow-hidden rounded-2xl border border-white/10 bg-black/40 text-left transition hover:border-white/25 hover:shadow-2xl hover:shadow-black/60"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

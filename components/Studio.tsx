@@ -161,15 +161,21 @@ export function Studio() {
         {loaded && state.assets.length === 0 && activeJobs.length === 0 && failedJobs.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
             {activeJobs.map((job) => (
-              <JobTile key={job.id} job={job} />
+              <Cell key={job.id}>
+                <JobTile job={job} />
+              </Cell>
             ))}
             {failedJobs.map((job) => (
-              <JobTile key={job.id} job={job} onDismiss={retry} />
+              <Cell key={job.id}>
+                <JobTile job={job} onDismiss={retry} />
+              </Cell>
             ))}
             {state.assets.map((asset) => (
-              <AssetTile key={asset.id} asset={asset} onOpen={setSelected} />
+              <Cell key={asset.id}>
+                <AssetTile asset={asset} onOpen={setSelected} />
+              </Cell>
             ))}
           </div>
         )}
@@ -186,6 +192,11 @@ export function Studio() {
       )}
     </div>
   );
+}
+
+/** Masonry cell: keeps portrait and landscape tiles packed without row gaps. */
+function Cell({ children }: { children: React.ReactNode }) {
+  return <div className="mb-4 break-inside-avoid">{children}</div>;
 }
 
 function ProviderPill({ kind, label }: { kind: string; label?: string }) {
