@@ -29,14 +29,54 @@ interface Palette {
   accent: number;
 }
 
-/** Hand-tuned moods so the offline frames read as scenes instead of colour mush. */
+/**
+ * Hand-tuned moods so the offline frames read as scenes instead of colour mush.
+ * The first mood whose words appear in the prompt wins, so ordering matters:
+ * time of day beats setting ("praia ao pôr do sol" is a sunset, not open water).
+ */
 const MOODS = [
-  { name: "amanhecer", sky: 214, glow: 32, accent: 340 },
-  { name: "crepúsculo", sky: 268, glow: 12, accent: 190 },
-  { name: "noite polar", sky: 232, glow: 158, accent: 280 },
-  { name: "deserto", sky: 24, glow: 44, accent: 340 },
-  { name: "submerso", sky: 196, glow: 172, accent: 264 },
-  { name: "neon", sky: 288, glow: 320, accent: 186 },
+  {
+    name: "crepúsculo",
+    sky: 268,
+    glow: 12,
+    accent: 190,
+    words: ["por do sol", "entardecer", "crepusculo", "anoitecer", "sunset", "dusk", "golden hour"],
+  },
+  {
+    name: "amanhecer",
+    sky: 214,
+    glow: 32,
+    accent: 340,
+    words: ["amanhecer", "alvorada", "nascer do sol", "manha", "sunrise", "dawn", "morning"],
+  },
+  {
+    name: "noite polar",
+    sky: 232,
+    glow: 158,
+    accent: 280,
+    words: ["noite", "madrugada", "aurora", "boreal", "estrelado", "night", "aurora borealis"],
+  },
+  {
+    name: "deserto",
+    sky: 24,
+    glow: 44,
+    accent: 340,
+    words: ["deserto", "duna", "areia", "arido", "desert", "dune", "sand"],
+  },
+  {
+    name: "submerso",
+    sky: 196,
+    glow: 172,
+    accent: 264,
+    words: ["submerso", "submarino", "subaquatico", "coral", "medusa", "underwater", "reef"],
+  },
+  {
+    name: "neon",
+    sky: 288,
+    glow: 320,
+    accent: 186,
+    words: ["neon", "cyberpunk", "synthwave", "futurista", "holografico"],
+  },
 ] as const;
 
 function ridgeLine(
@@ -57,10 +97,55 @@ function ridgeLine(
   return `${points.join(" ")} ${width + 20},${round(baseY * 2)} -20,${round(baseY * 2)}`;
 }
 
+const SUBJECT_WORDS = [
+  "mulher", "homem", "pessoa", "gente", "garota", "menina", "menino", "garoto", "criança",
+  "casal", "figura", "silhueta", "dançarina", "surfista", "viajante",
+  "woman", "man", "person", "people", "girl", "boy", "child", "couple", "figure", "silhouette",
+];
+
+const WATER_WORDS = [
+  "praia", "mar", "oceano", "lago", "costa", "litoral", "onda", "maré", "baía", "porto",
+  "beach", "sea", "ocean", "lake", "shore", "coast", "wave", "bay",
+];
+
+const matches = (prompt: string, words: string[]) => {
+  const normalized = prompt
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "");
+  return words.some((word) =>
+    new RegExp(`\\b${word.normalize("NFD").replace(/\p{Diacritic}/gu, "")}s?\\b`, "u").test(normalized),
+  );
+};
+
+/** A standing figure in silhouette, so prompts about people are not rendered as empty landscapes. */
+function figure(cx: number, groundY: number, tall: number, fill: string): string {
+  const head = tall * 0.085;
+  const headY = groundY - tall * 0.92;
+  const shoulderY = headY + head * 1.9;
+  const hemY = groundY - tall * 0.3;
+  const shoulder = tall * 0.075;
+  const hem = tall * 0.13;
+  const leg = tall * 0.028;
+
+  return `<g fill="${fill}">
+    <ellipse cx="${round(cx)}" cy="${round(headY + head * 0.35)}" rx="${round(head * 1.15)}" ry="${round(head * 1.75)}" />
+    <circle cx="${round(cx)}" cy="${round(headY)}" r="${round(head)}" />
+    <path d="M ${round(cx - shoulder)} ${round(shoulderY)}
+      Q ${round(cx)} ${round(shoulderY - head * 0.7)} ${round(cx + shoulder)} ${round(shoulderY)}
+      L ${round(cx + hem)} ${round(hemY)}
+      Q ${round(cx)} ${round(hemY + tall * 0.045)} ${round(cx - hem)} ${round(hemY)} Z" />
+    <rect x="${round(cx - leg * 2.2)}" y="${round(hemY - 2)}" width="${round(leg * 1.6)}" height="${round(groundY - hemY + 2)}" />
+    <rect x="${round(cx + leg * 0.6)}" y="${round(hemY - 2)}" width="${round(leg * 1.6)}" height="${round(groundY - hemY + 2)}" />
+  </g>`;
+}
+
 function buildScene(prompt: string, seed: number, width: number, height: number): string {
   const rng = mulberry32(hashString(prompt) ^ (seed * 2654435761));
   const between = (min: number, max: number) => min + rng() * (max - min);
-  const mood = MOODS[Math.floor(rng() * MOODS.length)];
+  const mood =
+    MOODS.find((candidate) => matches(prompt, [...candidate.words])) ??
+    MOODS[Math.floor(rng() * MOODS.length)];
   const palette: Palette = {
     sky: (mood.sky + between(-14, 14) + 360) % 360,
     glow: (mood.glow + between(-10, 10) + 360) % 360,
@@ -101,12 +186,30 @@ function buildScene(prompt: string, seed: number, width: number, height: number)
       fill="${hsl(palette.glow, 92, 74, 0.4 * (1 - t) ** 1.4)}" />`;
   });
 
+  // A shoreline is flat; inland scenes get hills.
+  const isWater = matches(prompt, WATER_WORDS);
   const ridges = [0, 1, 2].map((index) => {
     const baseY = horizonY + index * between(0.02, 0.05) * height;
+    const amplitude = (isWater ? between(0.002, 0.006) : between(0.02, 0.05)) * height;
     const lightness = 16 - index * 4;
-    return `<polygon points="${ridgeLine(rng, width, baseY, between(0.02, 0.05) * height, 14)}"
+    return `<polygon points="${ridgeLine(rng, width, baseY, amplitude, 14)}"
       fill="${hsl(palette.sky, 45 - index * 8, lightness)}" />`;
   });
+
+  const subject = (() => {
+    if (!matches(prompt, SUBJECT_WORDS)) return "";
+    const groundY = horizonY + (height - horizonY) * between(0.55, 0.8);
+    const tall = Math.min((groundY - horizonY) * 3.6, height * 0.4);
+    const side = rng() < 0.5 ? -1 : 1;
+    // Kept away from the edges so a zooming camera never crops the subject.
+    const cx = Math.min(
+      width * 0.72,
+      Math.max(width * 0.28, sunX + side * between(0.12, 0.24) * width),
+    );
+    const body = figure(cx, groundY, tall, hsl(palette.sky, 55, 5, 0.95));
+    const mirrored = figure(cx, groundY, tall, hsl(palette.sky, 55, 8, 0.28));
+    return `<g filter="url(#haze)" transform="translate(0 ${round(2 * groundY)}) scale(1 -1)">${mirrored}</g>${body}`;
+  })();
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <defs>
@@ -147,6 +250,7 @@ function buildScene(prompt: string, seed: number, width: number, height: number)
   <g filter="url(#haze)">${glimmer.join("")}</g>
   <rect x="0" y="${round(horizonY - height * 0.02)}" width="${width}" height="${round(height * 0.22)}"
     fill="url(#fog)" />
+  ${subject}
   <rect width="100%" height="100%" filter="url(#grain)" opacity="0.1" />
   <rect width="100%" height="100%" fill="url(#vignette)" />
 </svg>`;

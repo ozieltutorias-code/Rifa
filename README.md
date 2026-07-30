@@ -64,9 +64,20 @@ Adicionar um provider novo é implementar `ImageProvider` ou `VideoProvider`
 
 ### O provider `local` não é um modelo
 
-Ele desenha uma paisagem abstrata determinística a partir do hash do prompt — mesma
+Ele desenha uma paisagem vetorial determinística a partir do hash do prompt — mesma
 entrada, mesmo quadro. Serve para exercitar o pipeline inteiro offline e para desenvolver
-a interface sem gastar créditos. Para inspecionar o resultado:
+a interface sem gastar créditos.
+
+Não há compreensão de linguagem ali, só correspondência de palavras-chave, mas o
+suficiente para a cena não contradizer o prompt:
+
+- **Paleta** por período do dia ou ambiente: pôr do sol, amanhecer, noite/aurora, deserto,
+  submerso, neon. Sem correspondência, a paleta é sorteada pela seed.
+- **Horizonte** achatado quando o prompt fala de praia, mar ou lago; colinas caso contrário.
+- **Silhueta** de uma figura em pé quando o prompt menciona uma pessoa, posicionada longe
+  das bordas para a câmera não cortá-la ao aproximar.
+
+Para inspecionar o resultado:
 
 ```bash
 node --experimental-strip-types scripts/preview-local.ts /tmp/preview.png
