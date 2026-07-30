@@ -38,9 +38,9 @@ function cameraMove(motion: MotionPreset, frames: number): Move {
     case "zoom-out":
       return { zoom: `max(1.25-0.22*${t},1.001)`, x: centerX, y: centerY };
     case "pan-left":
-      return { zoom: "1.16", x: `(iw-iw/zoom)*(1-${t})`, y: centerY };
+      return { zoom: "1.3", x: `(iw-iw/zoom)*(1-${t})`, y: centerY };
     case "pan-right":
-      return { zoom: "1.16", x: `(iw-iw/zoom)*${t}`, y: centerY };
+      return { zoom: "1.3", x: `(iw-iw/zoom)*${t}`, y: centerY };
     case "orbit":
       return {
         zoom: `1.14+0.04*sin(2*PI*${t})`,
@@ -49,9 +49,9 @@ function cameraMove(motion: MotionPreset, frames: number): Move {
       };
     case "drift":
       return {
-        zoom: "1.14",
-        x: `(iw-iw/zoom)*(0.2+0.6*${t})`,
-        y: `(ih-ih/zoom)*(0.75-0.5*${t})`,
+        zoom: "1.24",
+        x: `(iw-iw/zoom)*(0.15+0.7*${t})`,
+        y: `(ih-ih/zoom)*(0.8-0.6*${t})`,
       };
     case "pulse":
       return { zoom: `1.08+0.06*sin(4*PI*${t})`, x: centerX, y: centerY };
@@ -77,7 +77,7 @@ export async function animateStill(options: AnimateOptions): Promise<void> {
   const height = even(options.height);
   const frames = Math.max(2, Math.round(durationSec * fps));
   const move = cameraMove(motion, frames);
-  const fade = Math.min(0.5, durationSec / 6);
+  const fade = Math.min(0.35, durationSec / 10);
 
   // Supersampling before zoompan removes the stair-stepping it produces at 1x.
   const filter = [
