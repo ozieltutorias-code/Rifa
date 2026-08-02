@@ -81,6 +81,66 @@ export function elementosOrbitais(
   };
 }
 
+function normalizar(a: Vetor): Vetor {
+  const n = norma(a);
+  return n === 0 ? [0, 0, 0] : [a[0] / n, a[1] / n, a[2] / n];
+}
+
+/**
+ * Traça a elipse completa que o corpo vai percorrer, a partir apenas da posição
+ * e velocidade que tem agora.
+ *
+ * Não é a trilha do passado: é a órbita prevista para o futuro, deduzida do
+ * problema dos dois corpos. Torna imediatamente visível o efeito de qualquer
+ * alteração — mexe na massa do Sol e a elipse abre-se ou fecha-se na hora.
+ * Devolve null quando a trajetória é aberta, porque aí não há elipse nenhuma.
+ */
+export function pontosDaOrbita(
+  posicaoRelativa: Vetor,
+  velocidadeRelativa: Vetor,
+  mu: number,
+  segmentos = 180
+): Float32Array | null {
+  if (mu <= 0) return null;
+  const r = norma(posicaoRelativa);
+  const v = norma(velocidadeRelativa);
+  if (r === 0) return null;
+
+  const energia = (v * v) / 2 - mu / r;
+  if (energia >= 0) return null;
+
+  const h = produtoExterno(posicaoRelativa, velocidadeRelativa);
+  if (norma(h) === 0) return null;
+
+  const vxh = produtoExterno(velocidadeRelativa, h);
+  const eVec: Vetor = [
+    vxh[0] / mu - posicaoRelativa[0] / r,
+    vxh[1] / mu - posicaoRelativa[1] / r,
+    vxh[2] / mu - posicaoRelativa[2] / r,
+  ];
+  const e = norma(eVec);
+  if (e >= 0.999) return null;
+
+  const semieixo = -mu / (2 * energia);
+  const semiLatusRectum = semieixo * (1 - e * e);
+
+  const versorPeriastro = e > 1e-8 ? normalizar(eVec) : normalizar(posicaoRelativa);
+  const versorNormal = normalizar(h);
+  const versorLateral = produtoExterno(versorNormal, versorPeriastro);
+
+  const pontos = new Float32Array(segmentos * 3);
+  for (let i = 0; i < segmentos; i++) {
+    const anomalia = (i / segmentos) * Math.PI * 2;
+    const raio = semiLatusRectum / (1 + e * Math.cos(anomalia));
+    const cos = Math.cos(anomalia);
+    const sen = Math.sin(anomalia);
+    pontos[i * 3] = raio * (cos * versorPeriastro[0] + sen * versorLateral[0]);
+    pontos[i * 3 + 1] = raio * (cos * versorPeriastro[1] + sen * versorLateral[1]);
+    pontos[i * 3 + 2] = raio * (cos * versorPeriastro[2] + sen * versorLateral[2]);
+  }
+  return pontos;
+}
+
 /** Velocidade de escape a uma dada distância de um corpo, em UA/dia. */
 export function velocidadeDeEscape(massaCentral: number, distanciaUa: number): number {
   if (distanciaUa <= 0) return Infinity;

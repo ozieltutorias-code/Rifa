@@ -6,6 +6,20 @@ import { CenaSolar, type Rotulo } from '../visual/cena';
 /** Intervalo entre atualizações das etiquetas em HTML, em milissegundos. */
 const INTERVALO_ROTULOS = 66;
 
+/** Acompanha o mesmo ponto de rutura usado na folha de estilos. */
+function useEcraEstreito(): boolean {
+  const [estreito, definir] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 860px)').matches
+  );
+  useEffect(() => {
+    const consulta = window.matchMedia('(max-width: 860px)');
+    const aoMudar = (e: MediaQueryListEvent) => definir(e.matches);
+    consulta.addEventListener('change', aoMudar);
+    return () => consulta.removeEventListener('change', aoMudar);
+  }, []);
+  return estreito;
+}
+
 export function Visualizacao() {
   const tela = useRef<HTMLCanvasElement>(null);
   const cena = useRef<CenaSolar | null>(null);
@@ -17,6 +31,8 @@ export function Visualizacao() {
   const cenarioAtivo = useLoja((e) => e.cenarioAtivo);
   const selecionado = useLoja((e) => e.selecionado);
   const selecionar = useLoja((e) => e.selecionar);
+  const painel = useLoja((e) => e.painel);
+  const estreito = useEcraEstreito();
 
   useEffect(() => {
     if (!tela.current) return;
@@ -61,6 +77,10 @@ export function Visualizacao() {
   useEffect(() => {
     cena.current?.seguir(seguido);
   }, [seguido]);
+
+  useEffect(() => {
+    cena.current?.definirDeslocamentoFocal(estreito && painel !== null ? 0.2 : 0);
+  }, [estreito, painel]);
 
   useEffect(() => {
     cena.current?.limparTrilhas();

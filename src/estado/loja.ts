@@ -19,10 +19,14 @@ interface Loja {
   /** Pedido de reenquadramento da câmara, consumido pela cena. */
   pedidoCamara: { distancia: number; alvo: string | null; contador: number } | null;
   mostrarIntroducao: boolean;
+  /** Verdadeiro enquanto o cenário corre em câmara lenta à espera do momento-chave. */
+  aguardaAceleracao: boolean;
 
   alternarReproducao: () => void;
   definirReproducao: (valor: boolean) => void;
   definirVelocidade: (dias: number) => void;
+  /** Passa da câmara lenta inicial para a velocidade normal do cenário. */
+  concluirCamaraLenta: () => void;
   aplicarCenario: (id: string) => void;
   executarAcao: (acao: Acao) => void;
   reiniciar: () => void;
@@ -49,6 +53,7 @@ export const useLoja = create<Loja>((set, get) => ({
   opcoesVisuais: { ...OPCOES_VISUAIS_PADRAO },
   pedidoCamara: null,
   mostrarIntroducao: true,
+  aguardaAceleracao: false,
 
   alternarReproducao: () => {
     const valor = !get().aReproduzir;
@@ -63,16 +68,27 @@ export const useLoja = create<Loja>((set, get) => ({
 
   definirVelocidade: (dias) => {
     fisica.enviar({ tipo: 'velocidade', diasPorSegundo: dias });
-    set({ diasPorSegundo: dias });
+    // Mexer no cursor cancela a aceleração automática: manda quem está a ver.
+    set({ diasPorSegundo: dias, aguardaAceleracao: false });
+  },
+
+  concluirCamaraLenta: () => {
+    if (!get().aguardaAceleracao) return;
+    const dias = cenarioPorId(get().cenarioAtivo).velocidadeSugerida;
+    fisica.enviar({ tipo: 'velocidade', diasPorSegundo: dias });
+    set({ diasPorSegundo: dias, aguardaAceleracao: false });
   },
 
   aplicarCenario: (id) => {
     const cenario = cenarioPorId(id);
+    const velocidade = cenario.velocidadeInicial ?? cenario.velocidadeSugerida;
     fisica.enviar({ tipo: 'cenario', id });
+    fisica.enviar({ tipo: 'velocidade', diasPorSegundo: velocidade });
     fisica.enviar({ tipo: 'reproduzir', valor: true });
     set((estado) => ({
       cenarioAtivo: id,
-      diasPorSegundo: cenario.velocidadeSugerida,
+      diasPorSegundo: velocidade,
+      aguardaAceleracao: cenario.velocidadeInicial !== undefined,
       aReproduzir: true,
       seguido: cenario.seguir ?? null,
       selecionado: cenario.seguir ?? estado.selecionado,
@@ -95,6 +111,7 @@ export const useLoja = create<Loja>((set, get) => ({
     set((estado) => ({
       aReproduzir: false,
       cenarioAtivo: 'real',
+      aguardaAceleracao: false,
       pedidoCamara: {
         distancia: 12,
         alvo: null,

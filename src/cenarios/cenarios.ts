@@ -15,6 +15,12 @@ export interface Cenario {
   acoes: Acao[];
   /** Velocidade sugerida em dias de simulação por segundo real. */
   velocidadeSugerida: number;
+  /**
+   * Velocidade a que o cenário arranca, quando o momento inicial merece ser
+   * visto ao pormenor. A aplicação acelera sozinha para a velocidade sugerida
+   * assim que a Terra fica às escuras.
+   */
+  velocidadeInicial?: number;
   /** Corpo que a câmara deve seguir ao aplicar o cenário. */
   seguir?: string;
   /** Distância inicial da câmara em UA. */
@@ -49,6 +55,9 @@ export const CENARIOS: readonly Cenario[] = [
       'Mesmo assim, a vida não desapareceria toda. O gelo é um bom isolante: por baixo dele, aquecida pelo calor geotérmico, continuaria a haver água líquida durante milhões de anos, e os ecossistemas das fontes hidrotermais no fundo do oceano nunca dependeram da luz do Sol.',
     ],
     acoes: [{ tipo: 'remover', corpo: 'sol' }],
+    // Arranca quase em tempo real para se ver a contagem dos 8 minutos e 20
+    // segundos, e acelera sozinho quando a escuridão chega à Terra.
+    velocidadeInicial: 0.001,
     velocidadeSugerida: 30,
     seguir: 'terra',
     enquadramento: 8,

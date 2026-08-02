@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { C_LUZ, KM_POR_UA } from '../fisica/constantes';
-import type { DefinicaoCorpo, EstadoCorpo, Instantaneo } from '../fisica/tipos';
+import { G } from '../fisica/constantes';
+import { pontosDaOrbita } from '../fisica/orbita';
+import type { DefinicaoCorpo, EstadoCorpo, Instantaneo, TipoCorpo } from '../fisica/tipos';
 import { texturaAneis, texturaBrilho, texturaCorpo } from './texturas';
 
 export interface OpcoesVisuais {
@@ -10,6 +12,8 @@ export interface OpcoesVisuais {
   /** Multiplicador aplicado ao tamanho de todos os corpos. */
   exageroTamanho: number;
   mostrarTrilhas: boolean;
+  /** Desenha a elipse que cada corpo vai percorrer, deduzida do estado atual. */
+  mostrarOrbitas: boolean;
   mostrarRotulos: boolean;
   mostrarPlanoEcliptica: boolean;
   /** Número máximo de pontos guardados em cada trilha. */
@@ -20,6 +24,7 @@ export const OPCOES_VISUAIS_PADRAO: OpcoesVisuais = {
   tamanhosReais: false,
   exageroTamanho: 1,
   mostrarTrilhas: true,
+  mostrarOrbitas: true,
   mostrarRotulos: true,
   mostrarPlanoEcliptica: false,
   comprimentoTrilha: 900,
@@ -42,8 +47,21 @@ export interface Rotulo {
  */
 const K_COMPRIMIDO = 0.0613;
 
-/** Diâmetro mínimo de um corpo no ecrã, em píxeis, garantido pelo halo. */
-const PIXEIS_MINIMOS = 9;
+/**
+ * Diâmetro mínimo de cada tipo de corpo no ecrã, em píxeis.
+ *
+ * Sem isto, a vista do sistema inteiro seria uma folha preta: a esta escala o
+ * Sol tem meio píxel e a Terra tem um centésimo. O halo garante que cada corpo
+ * continua a ver-se, e a hierarquia de tamanhos mantém a leitura correta de
+ * quem é grande e quem é pequeno.
+ */
+const PIXEIS_MINIMOS: Record<TipoCorpo, number> = {
+  estrela: 30,
+  intruso: 26,
+  planeta: 12,
+  'planeta-anao': 8,
+  lua: 8,
+};
 
 /** Inclinação do eixo de rotação, em graus. Só afeta o aspeto. */
 const INCLINACAO_EIXO: Record<string, number> = {
@@ -57,16 +75,25 @@ const INCLINACAO_EIXO: Record<string, number> = {
   plutao: 122.53,
 };
 
+/** Número de pontos usados para desenhar cada elipse orbital prevista. */
+const SEGMENTOS_ORBITA = 180;
+
+/** Intervalo entre recálculos das elipses previstas, em milissegundos. */
+const INTERVALO_ORBITAS = 300;
+
 interface ObjetoCorpo {
   def: DefinicaoCorpo;
   grupo: THREE.Group;
   malha: THREE.Mesh<THREE.SphereGeometry, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial>;
   halo: THREE.Sprite;
+  /** Auréola larga e ténue, só para as estrelas. */
+  coroa: THREE.Sprite | null;
   aneis: THREE.Mesh | null;
   luz: THREE.PointLight | null;
   trilha: THREE.Line;
   pontos: Float32Array;
   numPontos: number;
+  orbita: THREE.LineLoop;
   corBase: THREE.Color;
 }
 
@@ -87,6 +114,8 @@ export class CenaSolar {
   private ultimaPosSeguida = new THREE.Vector3();
   private ambiente: THREE.AmbientLight;
   private instantaneo: Instantaneo | null = null;
+  private deslocamentoFocal = 0;
+  private ultimoCalculoOrbitas = 0;
 
   constructor(private tela: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -174,12 +203,18 @@ export class CenaSolar {
     malha.rotation.x = ((INCLINACAO_EIXO[def.id] ?? 0) * Math.PI) / 180;
     grupo.add(malha);
 
-    const halo = new THREE.Sprite(
-      this.materialHalo.clone() as THREE.SpriteMaterial
-    );
+    const halo = new THREE.Sprite(this.materialHalo.clone() as THREE.SpriteMaterial);
     halo.material.color = new THREE.Color(def.cor);
-    if (luminoso) halo.material.color.multiplyScalar(1.6);
+    if (luminoso) halo.material.color.lerp(new THREE.Color(0xffffff), 0.45).multiplyScalar(2.4);
     grupo.add(halo);
+
+    let coroa: THREE.Sprite | null = null;
+    if (luminoso) {
+      coroa = new THREE.Sprite(this.materialHalo.clone() as THREE.SpriteMaterial);
+      coroa.material.color = new THREE.Color(def.cor);
+      coroa.material.opacity = 0.42;
+      grupo.add(coroa);
+    }
 
     let aneis: THREE.Mesh | null = null;
     if (def.aneis) {
@@ -211,23 +246,42 @@ export class CenaSolar {
     geometriaTrilha.setDrawRange(0, 0);
     const trilha = new THREE.Line(
       geometriaTrilha,
-      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 })
+      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 1 })
     );
     trilha.frustumCulled = false;
 
+    const geometriaOrbita = new THREE.BufferGeometry();
+    geometriaOrbita.setAttribute(
+      'position',
+      new THREE.BufferAttribute(new Float32Array(SEGMENTOS_ORBITA * 3), 3)
+    );
+    const orbita = new THREE.LineLoop(
+      geometriaOrbita,
+      new THREE.LineBasicMaterial({
+        color: new THREE.Color(def.cor).multiplyScalar(0.55),
+        transparent: true,
+        opacity: 0.5,
+      })
+    );
+    orbita.frustumCulled = false;
+    orbita.visible = false;
+
     this.cena.add(grupo);
     this.cena.add(trilha);
+    this.cena.add(orbita);
 
     return {
       def,
       grupo,
       malha,
       halo,
+      coroa,
       aneis,
       luz,
       trilha,
       pontos,
       numPontos: 0,
+      orbita,
       corBase: new THREE.Color(def.cor),
     };
   }
@@ -235,11 +289,15 @@ export class CenaSolar {
   private removerObjeto(obj: ObjetoCorpo): void {
     this.cena.remove(obj.grupo);
     this.cena.remove(obj.trilha);
+    this.cena.remove(obj.orbita);
     obj.malha.material.dispose();
     if (obj.malha.material.map) obj.malha.material.map.dispose();
     obj.halo.material.dispose();
+    obj.coroa?.material.dispose();
     obj.trilha.geometry.dispose();
     (obj.trilha.material as THREE.Material).dispose();
+    obj.orbita.geometry.dispose();
+    (obj.orbita.material as THREE.Material).dispose();
     obj.aneis?.geometry.dispose();
   }
 
@@ -249,6 +307,7 @@ export class CenaSolar {
       obj.numPontos = 0;
       obj.trilha.geometry.setDrawRange(0, 0);
     }
+    this.ultimoCalculoOrbitas = 0;
   }
 
   // ------------------------------------------------------------- atualização
@@ -302,6 +361,61 @@ export class CenaSolar {
     }
 
     this.atualizarFrenteDeOnda(inst);
+    this.atualizarOrbitas(inst);
+  }
+
+  /**
+   * Recalcula a elipse prevista de cada corpo a partir do seu estado atual.
+   *
+   * Não é preciso fazê-lo a cada fotograma: as órbitas mudam devagar, e a
+   * poucas vezes por segundo já se acompanha qualquer alteração feita pelo
+   * utilizador sem gastar tempo de desenho.
+   */
+  private atualizarOrbitas(inst: Instantaneo): void {
+    if (!this.opcoes.mostrarOrbitas) {
+      for (const obj of this.objetos.values()) obj.orbita.visible = false;
+      return;
+    }
+
+    const agora = performance.now();
+    if (agora - this.ultimoCalculoOrbitas < INTERVALO_ORBITAS) return;
+    this.ultimoCalculoOrbitas = agora;
+
+    for (const obj of this.objetos.values()) {
+      const estado = inst.corpos.find((c) => c.id === obj.def.id);
+      const pai = inst.corpos.find((c) => c.id === (obj.def.orbita ?? 'sol'));
+
+      if (!estado?.ativo || !pai?.ativo || pai.id === obj.def.id) {
+        obj.orbita.visible = false;
+        continue;
+      }
+
+      const pontos = pontosDaOrbita(
+        [
+          estado.posicao[0] - pai.posicao[0],
+          estado.posicao[1] - pai.posicao[1],
+          estado.posicao[2] - pai.posicao[2],
+        ],
+        [
+          estado.velocidade[0] - pai.velocidade[0],
+          estado.velocidade[1] - pai.velocidade[1],
+          estado.velocidade[2] - pai.velocidade[2],
+        ],
+        G * (pai.massa + estado.massa),
+        SEGMENTOS_ORBITA
+      );
+
+      if (!pontos) {
+        obj.orbita.visible = false;
+        continue;
+      }
+
+      const atributo = obj.orbita.geometry.getAttribute('position') as THREE.BufferAttribute;
+      (atributo.array as Float32Array).set(pontos);
+      atributo.needsUpdate = true;
+      obj.orbita.position.set(pai.posicao[0], pai.posicao[1], pai.posicao[2]);
+      obj.orbita.visible = true;
+    }
   }
 
   private acrescentarPonto(obj: ObjetoCorpo, estado: EstadoCorpo): void {
@@ -344,6 +458,10 @@ export class CenaSolar {
     }
     const alvoHalo = estado.noEscuro ? 0.12 : 1;
     obj.halo.material.opacity += (alvoHalo - obj.halo.material.opacity) * 0.08;
+    if (obj.coroa) {
+      const alvoCoroa = estado.noEscuro ? 0 : 0.42;
+      obj.coroa.material.opacity += (alvoCoroa - obj.coroa.material.opacity) * 0.08;
+    }
   }
 
   /**
@@ -399,8 +517,10 @@ export class CenaSolar {
       obj.malha.scale.setScalar(raio);
       if (obj.aneis) obj.aneis.scale.setScalar(raio);
 
-      const minimo = distancia * escalaPorPixel * PIXEIS_MINIMOS;
-      obj.halo.scale.setScalar(Math.max(raio * 5, minimo));
+      const minimo = distancia * escalaPorPixel * PIXEIS_MINIMOS[obj.def.tipo];
+      const tamanhoHalo = Math.max(raio * 2.8, minimo);
+      obj.halo.scale.setScalar(tamanhoHalo);
+      obj.coroa?.scale.setScalar(tamanhoHalo * 2.7);
     }
 
     this.renderer.render(this.cena, this.camara);
@@ -482,12 +602,42 @@ export class CenaSolar {
     return melhor?.id ?? null;
   }
 
+  /**
+   * Sobe o ponto de fuga da câmara uma fração da altura do ecrã.
+   *
+   * Serve para os ecrãs de telemóvel, onde os painéis ocupam a metade de baixo:
+   * sem isto, o corpo que estamos a seguir fica exatamente atrás do painel.
+   */
+  definirDeslocamentoFocal(fracao: number): void {
+    if (Math.abs(fracao - this.deslocamentoFocal) < 1e-4) return;
+    this.deslocamentoFocal = fracao;
+    this.aplicarProjecao();
+  }
+
+  private aplicarProjecao(): void {
+    const largura = this.renderer.domElement.width;
+    const altura = this.renderer.domElement.height;
+    if (this.deslocamentoFocal === 0) {
+      this.camara.clearViewOffset();
+    } else {
+      this.camara.setViewOffset(
+        largura,
+        altura,
+        0,
+        this.deslocamentoFocal * altura,
+        largura,
+        altura
+      );
+    }
+    this.camara.updateProjectionMatrix();
+  }
+
   redimensionar(): void {
     const largura = this.tela.clientWidth || window.innerWidth;
     const altura = this.tela.clientHeight || window.innerHeight;
     this.renderer.setSize(largura, altura, false);
     this.camara.aspect = largura / altura;
-    this.camara.updateProjectionMatrix();
+    this.aplicarProjecao();
   }
 
   destruir(): void {
@@ -518,7 +668,9 @@ function criarEstrelas(): THREE.Points {
     posicoes[i * 3 + 1] = raio * s * Math.sin(theta);
     posicoes[i * 3 + 2] = raio * u;
 
-    const brilho = 0.45 + Math.random() * 0.55;
+    // Fundo deliberadamente discreto: as estrelas dão profundidade mas não podem
+    // competir em brilho com os corpos do sistema, que são o assunto.
+    const brilho = 0.28 + Math.pow(Math.random(), 2) * 0.5;
     cor.setHSL(0.55 + Math.random() * 0.12, 0.25 * Math.random(), brilho);
     cores[i * 3] = cor.r;
     cores[i * 3 + 1] = cor.g;
@@ -530,7 +682,7 @@ function criarEstrelas(): THREE.Points {
   geometria.setAttribute('color', new THREE.BufferAttribute(cores, 3));
   const pontos = new THREE.Points(
     geometria,
-    new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true })
+    new THREE.PointsMaterial({ size: 1.3, sizeAttenuation: false, vertexColors: true })
   );
   pontos.frustumCulled = false;
   return pontos;
@@ -556,7 +708,9 @@ function gradienteTrilha(corHex: string, total: number): Float32Array {
   const cores = new Float32Array(total * 3);
   const cor = new THREE.Color(corHex);
   for (let i = 0; i < total; i++) {
-    const f = Math.pow(i / Math.max(1, total - 1), 2.2);
+    // Expoente baixo: as linhas têm sempre um píxel de largura, por isso um
+    // desvanecimento agressivo tornava a trilha praticamente invisível.
+    const f = 0.12 + 0.88 * Math.pow(i / Math.max(1, total - 1), 1.1);
     cores[i * 3] = cor.r * f;
     cores[i * 3 + 1] = cor.g * f;
     cores[i * 3 + 2] = cor.b * f;

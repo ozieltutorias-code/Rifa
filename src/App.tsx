@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useAceleracaoAutomatica } from './estado/aceleracaoAutomatica';
 import { useLoja, type Painel } from './estado/loja';
 import { BarraSuperior } from './ui/BarraSuperior';
 import { Controlos } from './ui/Controlos';
@@ -22,6 +23,8 @@ export default function App() {
   const mostrarIntroducao = useLoja((e) => e.mostrarIntroducao);
   const alternarReproducao = useLoja((e) => e.alternarReproducao);
 
+  useAceleracaoAutomatica();
+
   useEffect(() => {
     const aoTeclar = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
@@ -39,34 +42,47 @@ export default function App() {
       <Visualizacao />
       <BarraSuperior />
 
-      <nav className="separadores">
-        {SEPARADORES.map((s) => (
-          <button
-            key={s.id}
-            className={`separador${painel === s.id ? ' separador--ativo' : ''}`}
-            onClick={() => abrirPainel(s.id)}
-          >
-            <span className="separador__icone" aria-hidden="true">
-              {s.icone}
-            </span>
-            <span className="separador__nome">{s.nome}</span>
-          </button>
-        ))}
-      </nav>
+      {/*
+        Em ecrãs largos este contentor desaparece com display:contents e cada
+        peça fica posicionada onde quer. Em ecrãs estreitos passa a ser uma
+        coluna encostada ao fundo, o que impede painel, separadores e controlos
+        de se taparem uns aos outros seja qual for a altura que ocupem.
+      */}
+      <div className="empilhado">
+        {painel && (
+          <aside className="painel">
+            <button
+              className="painel__fechar"
+              onClick={() => abrirPainel(null)}
+              aria-label="Fechar"
+            >
+              ×
+            </button>
+            {painel === 'cenarios' && <PainelCenarios />}
+            {painel === 'explicacao' && <PainelExplicacao />}
+            {painel === 'corpos' && <PainelCorpos />}
+            {painel === 'aparencia' && <PainelAparencia />}
+          </aside>
+        )}
 
-      {painel && (
-        <aside className="painel">
-          <button className="painel__fechar" onClick={() => abrirPainel(null)} aria-label="Fechar">
-            ×
-          </button>
-          {painel === 'cenarios' && <PainelCenarios />}
-          {painel === 'explicacao' && <PainelExplicacao />}
-          {painel === 'corpos' && <PainelCorpos />}
-          {painel === 'aparencia' && <PainelAparencia />}
-        </aside>
-      )}
+        <nav className="separadores">
+          {SEPARADORES.map((s) => (
+            <button
+              key={s.id}
+              className={`separador${painel === s.id ? ' separador--ativo' : ''}`}
+              onClick={() => abrirPainel(s.id)}
+            >
+              <span className="separador__icone" aria-hidden="true">
+                {s.icone}
+              </span>
+              <span className="separador__nome">{s.nome}</span>
+            </button>
+          ))}
+        </nav>
 
-      <Controlos />
+        <Controlos />
+      </div>
+
       {mostrarIntroducao && <Introducao />}
     </div>
   );

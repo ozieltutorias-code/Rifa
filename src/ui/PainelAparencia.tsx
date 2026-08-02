@@ -45,7 +45,16 @@ export function PainelAparencia() {
       <div className="bloco">
         <h3>Ver</h3>
         <Interruptor
-          rotulo="Trilhas das órbitas"
+          rotulo="Órbitas previstas"
+          valor={opcoes.mostrarOrbitas}
+          aoMudar={(v) => definir({ mostrarOrbitas: v })}
+        />
+        <p className="painel__nota">
+          A elipse que cada corpo vai percorrer, calculada a partir da posição e da velocidade que
+          tem neste instante. Muda em direto quando alteras uma massa ou uma velocidade.
+        </p>
+        <Interruptor
+          rotulo="Trilhas do percurso já feito"
           valor={opcoes.mostrarTrilhas}
           aoMudar={(v) => definir({ mostrarTrilhas: v })}
         />

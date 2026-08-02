@@ -235,6 +235,12 @@ export class Simulacao {
     c.desativadoEm = this.tempo;
     c.posCongelada = [this.pos[indice * 3], this.pos[indice * 3 + 1], this.pos[indice * 3 + 2]];
     this.massa[indice] = 0;
+    // Anula a velocidade para o corpo ficar parado onde estava. Sem isto, um Sol
+    // removido continuaria a deslizar pelo ecrã e as distâncias medidas ao seu
+    // antigo lugar deixariam de bater certo com o centro da frente de onda.
+    this.vel[indice * 3] = 0;
+    this.vel[indice * 3 + 1] = 0;
+    this.vel[indice * 3 + 2] = 0;
   }
 
   /** Energia mecânica total dos corpos ativos. */

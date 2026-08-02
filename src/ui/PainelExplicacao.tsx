@@ -9,6 +9,7 @@ import type { Instantaneo } from '../fisica/tipos';
 export function PainelExplicacao() {
   const cenario = cenarioPorId(useLoja((e) => e.cenarioAtivo));
   const instantaneo = useInstantaneo(5);
+  const abrirPainel = useLoja((e) => e.abrirPainel);
 
   return (
     <div className="painel__conteudo">
@@ -23,6 +24,10 @@ export function PainelExplicacao() {
           <p key={i}>{paragrafo}</p>
         ))}
       </div>
+
+      <button className="botao botao--largo" onClick={() => abrirPainel('cenarios')}>
+        escolher outro cenário
+      </button>
     </div>
   );
 }
