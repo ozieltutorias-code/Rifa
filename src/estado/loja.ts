@@ -1,0 +1,144 @@
+import { create } from 'zustand';
+import { cenarioPorId } from '../cenarios/cenarios';
+import type { Acao } from '../cenarios/cenarios';
+import { OPCOES_VISUAIS_PADRAO, type OpcoesVisuais } from '../visual/cena';
+import { fisica } from './ligacaoFisica';
+
+export type Painel = 'cenarios' | 'corpos' | 'aparencia' | 'explicacao';
+
+interface Loja {
+  aReproduzir: boolean;
+  diasPorSegundo: number;
+  cenarioAtivo: string;
+  selecionado: string | null;
+  seguido: string | null;
+  painel: Painel | null;
+  atrasoDaGravidade: boolean;
+  colisoes: boolean;
+  opcoesVisuais: OpcoesVisuais;
+  /** Pedido de reenquadramento da câmara, consumido pela cena. */
+  pedidoCamara: { distancia: number; alvo: string | null; contador: number } | null;
+  mostrarIntroducao: boolean;
+
+  alternarReproducao: () => void;
+  definirReproducao: (valor: boolean) => void;
+  definirVelocidade: (dias: number) => void;
+  aplicarCenario: (id: string) => void;
+  executarAcao: (acao: Acao) => void;
+  reiniciar: () => void;
+  avancar: (dias: number) => void;
+  selecionar: (id: string | null) => void;
+  seguir: (id: string | null) => void;
+  abrirPainel: (painel: Painel | null) => void;
+  definirOpcoesVisuais: (parcial: Partial<OpcoesVisuais>) => void;
+  definirAtrasoDaGravidade: (valor: boolean) => void;
+  definirColisoes: (valor: boolean) => void;
+  enquadrar: (distancia: number, alvo?: string | null) => void;
+  fecharIntroducao: () => void;
+}
+
+export const useLoja = create<Loja>((set, get) => ({
+  aReproduzir: false,
+  diasPorSegundo: 20,
+  cenarioAtivo: 'real',
+  selecionado: 'terra',
+  seguido: null,
+  painel: 'cenarios',
+  atrasoDaGravidade: true,
+  colisoes: true,
+  opcoesVisuais: { ...OPCOES_VISUAIS_PADRAO },
+  pedidoCamara: null,
+  mostrarIntroducao: true,
+
+  alternarReproducao: () => {
+    const valor = !get().aReproduzir;
+    fisica.enviar({ tipo: 'reproduzir', valor });
+    set({ aReproduzir: valor });
+  },
+
+  definirReproducao: (valor) => {
+    fisica.enviar({ tipo: 'reproduzir', valor });
+    set({ aReproduzir: valor });
+  },
+
+  definirVelocidade: (dias) => {
+    fisica.enviar({ tipo: 'velocidade', diasPorSegundo: dias });
+    set({ diasPorSegundo: dias });
+  },
+
+  aplicarCenario: (id) => {
+    const cenario = cenarioPorId(id);
+    fisica.enviar({ tipo: 'cenario', id });
+    fisica.enviar({ tipo: 'reproduzir', valor: true });
+    set((estado) => ({
+      cenarioAtivo: id,
+      diasPorSegundo: cenario.velocidadeSugerida,
+      aReproduzir: true,
+      seguido: cenario.seguir ?? null,
+      selecionado: cenario.seguir ?? estado.selecionado,
+      painel: 'explicacao',
+      pedidoCamara: {
+        distancia: cenario.enquadramento,
+        alvo: cenario.seguir ?? null,
+        contador: (estado.pedidoCamara?.contador ?? 0) + 1,
+      },
+    }));
+  },
+
+  executarAcao: (acao) => {
+    fisica.enviar({ tipo: 'acao', acao });
+  },
+
+  reiniciar: () => {
+    fisica.enviar({ tipo: 'reiniciar' });
+    fisica.enviar({ tipo: 'reproduzir', valor: false });
+    set((estado) => ({
+      aReproduzir: false,
+      cenarioAtivo: 'real',
+      pedidoCamara: {
+        distancia: 12,
+        alvo: null,
+        contador: (estado.pedidoCamara?.contador ?? 0) + 1,
+      },
+    }));
+  },
+
+  avancar: (dias) => fisica.enviar({ tipo: 'avancar', dias }),
+
+  selecionar: (id) => set({ selecionado: id }),
+
+  seguir: (id) =>
+    set((estado) => ({
+      seguido: id,
+      selecionado: id ?? estado.selecionado,
+      pedidoCamara: id
+        ? { distancia: 0.05, alvo: id, contador: (estado.pedidoCamara?.contador ?? 0) + 1 }
+        : estado.pedidoCamara,
+    })),
+
+  abrirPainel: (painel) => set((estado) => ({ painel: estado.painel === painel ? null : painel })),
+
+  definirOpcoesVisuais: (parcial) =>
+    set((estado) => ({ opcoesVisuais: { ...estado.opcoesVisuais, ...parcial } })),
+
+  definirAtrasoDaGravidade: (valor) => {
+    fisica.enviar({ tipo: 'opcoes', atrasoDaGravidade: valor });
+    set({ atrasoDaGravidade: valor });
+  },
+
+  definirColisoes: (valor) => {
+    fisica.enviar({ tipo: 'opcoes', colisoes: valor });
+    set({ colisoes: valor });
+  },
+
+  enquadrar: (distancia, alvo) =>
+    set((estado) => ({
+      pedidoCamara: {
+        distancia,
+        alvo: alvo ?? null,
+        contador: (estado.pedidoCamara?.contador ?? 0) + 1,
+      },
+    })),
+
+  fecharIntroducao: () => set({ mostrarIntroducao: false }),
+}));

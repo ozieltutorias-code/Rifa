@@ -1,0 +1,143 @@
+import { useInstantaneo } from '../estado/ligacaoFisica';
+import { useLoja } from '../estado/loja';
+
+export function PainelAparencia() {
+  const opcoes = useLoja((e) => e.opcoesVisuais);
+  const definir = useLoja((e) => e.definirOpcoesVisuais);
+  const atrasoDaGravidade = useLoja((e) => e.atrasoDaGravidade);
+  const definirAtraso = useLoja((e) => e.definirAtrasoDaGravidade);
+  const colisoes = useLoja((e) => e.colisoes);
+  const definirColisoes = useLoja((e) => e.definirColisoes);
+  const instantaneo = useInstantaneo(2);
+
+  return (
+    <div className="painel__conteudo">
+      <div className="bloco">
+        <h3>Tamanhos</h3>
+        <p className="painel__intro">
+          À escala verdadeira os planetas seriam invisíveis: o diâmetro da Terra é dez mil vezes
+          menor do que a sua órbita. Por omissão os tamanhos vêm comprimidos por uma raiz quadrada,
+          que mantém a ordem correta mas torna tudo visível.
+        </p>
+
+        <Interruptor
+          rotulo="Tamanhos fisicamente exatos"
+          valor={opcoes.tamanhosReais}
+          aoMudar={(v) => definir({ tamanhosReais: v, exageroTamanho: v ? 200 : 1 })}
+        />
+
+        <label className="deslizador">
+          <span>
+            Exagero dos tamanhos
+            <strong>×{opcoes.exageroTamanho.toFixed(opcoes.tamanhosReais ? 0 : 1)}</strong>
+          </span>
+          <input
+            type="range"
+            min={opcoes.tamanhosReais ? 1 : 0.2}
+            max={opcoes.tamanhosReais ? 3000 : 8}
+            step={opcoes.tamanhosReais ? 1 : 0.1}
+            value={opcoes.exageroTamanho}
+            onChange={(e) => definir({ exageroTamanho: Number(e.target.value) })}
+          />
+        </label>
+      </div>
+
+      <div className="bloco">
+        <h3>Ver</h3>
+        <Interruptor
+          rotulo="Trilhas das órbitas"
+          valor={opcoes.mostrarTrilhas}
+          aoMudar={(v) => definir({ mostrarTrilhas: v })}
+        />
+        <Interruptor
+          rotulo="Nomes dos corpos"
+          valor={opcoes.mostrarRotulos}
+          aoMudar={(v) => definir({ mostrarRotulos: v })}
+        />
+        <Interruptor
+          rotulo="Plano da eclíptica"
+          valor={opcoes.mostrarPlanoEcliptica}
+          aoMudar={(v) => definir({ mostrarPlanoEcliptica: v })}
+        />
+        <label className="deslizador">
+          <span>
+            Comprimento das trilhas<strong>{opcoes.comprimentoTrilha} pontos</strong>
+          </span>
+          <input
+            type="range"
+            min={100}
+            max={4000}
+            step={100}
+            value={opcoes.comprimentoTrilha}
+            onChange={(e) => definir({ comprimentoTrilha: Number(e.target.value) })}
+          />
+        </label>
+      </div>
+
+      <div className="bloco">
+        <h3>Física</h3>
+        <Interruptor
+          rotulo="Gravidade viaja à velocidade da luz"
+          valor={atrasoDaGravidade}
+          aoMudar={definirAtraso}
+        />
+        <p className="painel__nota">
+          Com esta opção ligada, um corpo removido continua a atrair os outros até a notícia chegar.
+          Desligada, a gravidade desaparece instantaneamente em todo o lado, que é o que a mecânica
+          de Newton assume e a relatividade proíbe.
+        </p>
+
+        <Interruptor
+          rotulo="Colisões fundem os corpos"
+          valor={colisoes}
+          aoMudar={definirColisoes}
+        />
+        <p className="painel__nota">
+          Quando dois corpos se tocam, o maior absorve o menor conservando massa e momento linear.
+        </p>
+      </div>
+
+      {instantaneo && (
+        <div className="bloco">
+          <h3>Diagnóstico numérico</h3>
+          <dl className="grelha-dados">
+            <div>
+              <dt>Passo de integração</dt>
+              <dd>{(instantaneo.passoDias * 24 * 60).toFixed(1)} min</dd>
+            </div>
+            <div>
+              <dt>Passos por fotograma</dt>
+              <dd>{instantaneo.passosUltimoQuadro}</dd>
+            </div>
+            <div>
+              <dt>Ritmo medido</dt>
+              <dd>{instantaneo.diasPorSegundoReal.toFixed(0)} dias/s</dd>
+            </div>
+            <div>
+              <dt>Desvio de energia</dt>
+              <dd>{instantaneo.desvioEnergia.toExponential(2)}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Interruptor({
+  rotulo,
+  valor,
+  aoMudar,
+}: {
+  rotulo: string;
+  valor: boolean;
+  aoMudar: (v: boolean) => void;
+}) {
+  return (
+    <label className="interruptor">
+      <input type="checkbox" checked={valor} onChange={(e) => aoMudar(e.target.checked)} />
+      <span className="interruptor__caixa" aria-hidden="true" />
+      <span>{rotulo}</span>
+    </label>
+  );
+}
