@@ -116,6 +116,11 @@ button {
   padding: 12px 18px;
   background: linear-gradient(180deg, rgba(4, 6, 14, 0.85), transparent);
   pointer-events: none;
+  z-index: 2;
+}
+
+.aplicacao:has(.cutscene) .barra-superior {
+  opacity: 0;
 }
 
 .barra-superior__titulo {
@@ -191,6 +196,10 @@ button {
 
 .empilhado {
   display: contents;
+}
+
+.empilhado--oculto {
+  display: none;
 }
 
 .separadores {
@@ -684,6 +693,96 @@ input[type='range'] {
 .interruptor input:focus-visible + .interruptor__caixa {
   outline: 2px solid var(--realce);
   outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- cutscene */
+
+.cutscene {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.cutscene__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  pointer-events: none;
+}
+
+.cutscene__vinheta {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 28%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.7), transparent 34%);
+  pointer-events: none;
+}
+
+.cutscene__topo {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  right: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.cutscene__titulo {
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.cutscene__estado {
+  font-size: 12.5px;
+  color: var(--realce-quente);
+}
+
+.cutscene__legenda {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 88px;
+  margin: 0;
+  font-size: clamp(18px, 3.4vw, 28px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.cutscene__saltar {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  pointer-events: auto;
+  z-index: 9;
+}
+
+.campo-chave {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 12.5px;
+  color: var(--texto-suave);
+}
+
+.campo-chave input {
+  padding: 9px 11px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--texto);
+  font: inherit;
 }
 
 /* -------------------------------------------------------------- introdução */

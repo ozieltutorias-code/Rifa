@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { C_LUZ, KM_POR_UA } from '../fisica/constantes';
-import { G } from '../fisica/constantes';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { C_LUZ, G, KM_POR_UA } from '../fisica/constantes';
 import { pontosDaOrbita } from '../fisica/orbita';
 import type { DefinicaoCorpo, EstadoCorpo, Instantaneo, TipoCorpo } from '../fisica/tipos';
-import { texturaAneis, texturaBrilho, texturaCorpo } from './texturas';
+import { texturaAneis, texturaBrilho, texturaCorpo, texturaNuvens } from './texturas';
 
 export interface OpcoesVisuais {
   /** Usa raios físicos exatos em vez da escala comprimida. */
@@ -16,6 +19,8 @@ export interface OpcoesVisuais {
   mostrarOrbitas: boolean;
   mostrarRotulos: boolean;
   mostrarPlanoEcliptica: boolean;
+  /** Brilho cinematográfico em torno das estrelas e dos corpos iluminados. */
+  bloom: boolean;
   /** Número máximo de pontos guardados em cada trilha. */
   comprimentoTrilha: number;
 }
@@ -27,6 +32,7 @@ export const OPCOES_VISUAIS_PADRAO: OpcoesVisuais = {
   mostrarOrbitas: true,
   mostrarRotulos: true,
   mostrarPlanoEcliptica: false,
+  bloom: true,
   comprimentoTrilha: 900,
 };
 
@@ -88,6 +94,8 @@ interface ObjetoCorpo {
   halo: THREE.Sprite;
   /** Auréola larga e ténue, só para as estrelas. */
   coroa: THREE.Sprite | null;
+  nuvens: THREE.Mesh | null;
+  atmosfera: THREE.Mesh | null;
   aneis: THREE.Mesh | null;
   luz: THREE.PointLight | null;
   trilha: THREE.Line;
@@ -99,12 +107,14 @@ interface ObjetoCorpo {
 
 export class CenaSolar {
   private renderer: THREE.WebGLRenderer;
+  private compositor: EffectComposer;
+  private bloomPass: UnrealBloomPass;
   private cena = new THREE.Scene();
   private camara: THREE.PerspectiveCamera;
   private controlos: OrbitControls;
   private raios = new THREE.Raycaster();
   private objetos = new Map<string, ObjetoCorpo>();
-  private geometriaEsfera = new THREE.SphereGeometry(1, 48, 32);
+  private geometriaEsfera = new THREE.SphereGeometry(1, 64, 48);
   private materialHalo: THREE.SpriteMaterial;
   private texturaHalo: THREE.Texture;
   private plano: THREE.PolarGridHelper;
@@ -116,6 +126,8 @@ export class CenaSolar {
   private instantaneo: Instantaneo | null = null;
   private deslocamentoFocal = 0;
   private ultimoCalculoOrbitas = 0;
+  /** Quando verdadeiro, a câmara deixa de seguir o utilizador (cutscene). */
+  private cinemaAtivo = false;
 
   constructor(private tela: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -126,6 +138,8 @@ export class CenaSolar {
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
 
     this.camara = new THREE.PerspectiveCamera(50, 1, 1e-5, 40000);
     this.camara.position.set(0, -9, 5);
@@ -138,8 +152,9 @@ export class CenaSolar {
     this.controlos.maxDistance = 8000;
     this.controlos.zoomSpeed = 1.1;
 
-    this.ambiente = new THREE.AmbientLight(0xffffff, 0.14);
+    this.ambiente = new THREE.AmbientLight(0xb8c4e0, 0.08);
     this.cena.add(this.ambiente);
+    this.cena.add(new THREE.HemisphereLight(0x1a2740, 0x05070f, 0.25));
 
     this.texturaHalo = texturaBrilho();
     this.materialHalo = new THREE.SpriteMaterial({
@@ -171,7 +186,38 @@ export class CenaSolar {
     this.frenteDeOnda.visible = false;
     this.cena.add(this.frenteDeOnda);
 
+    this.compositor = new EffectComposer(this.renderer);
+    this.compositor.addPass(new RenderPass(this.cena, this.camara));
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.4, 0.82);
+    this.compositor.addPass(this.bloomPass);
+    this.compositor.addPass(new OutputPass());
+
     this.redimensionar();
+  }
+
+  /** Posição e alvo da câmara, usados pelo módulo de cutscenes. */
+  estadoCamara(): { posicao: THREE.Vector3; alvo: THREE.Vector3 } {
+    return {
+      posicao: this.camara.position.clone(),
+      alvo: this.controlos.target.clone(),
+    };
+  }
+
+  definirCinema(ativo: boolean): void {
+    this.cinemaAtivo = ativo;
+    this.controlos.enabled = !ativo;
+  }
+
+  /** Posiciona a câmara sem animação (keyframes de cutscene). */
+  colocarCamara(posicao: THREE.Vector3, alvo: THREE.Vector3): void {
+    this.camara.position.copy(posicao);
+    this.controlos.target.copy(alvo);
+    this.controlos.update();
+  }
+
+  posicaoCorpo(id: string): THREE.Vector3 | null {
+    const obj = this.objetos.get(id);
+    return obj ? obj.grupo.position.clone() : null;
   }
 
   // --------------------------------------------------------------- montagem
@@ -196,8 +242,12 @@ export class CenaSolar {
     const textura = texturaCorpo(def.id, def.cor, def.tipo);
 
     const material = luminoso
-      ? new THREE.MeshBasicMaterial({ map: textura, color: 0xffffff })
-      : new THREE.MeshStandardMaterial({ map: textura, roughness: 0.92, metalness: 0.02 });
+      ? new THREE.MeshBasicMaterial({ map: textura, color: 0xfff2c8 })
+      : new THREE.MeshStandardMaterial({
+          map: textura,
+          roughness: def.id === 'terra' || def.id === 'venus' ? 0.72 : 0.9,
+          metalness: 0.04,
+        });
 
     const malha = new THREE.Mesh(this.geometriaEsfera, material);
     malha.rotation.x = ((INCLINACAO_EIXO[def.id] ?? 0) * Math.PI) / 180;
@@ -205,25 +255,62 @@ export class CenaSolar {
 
     const halo = new THREE.Sprite(this.materialHalo.clone() as THREE.SpriteMaterial);
     halo.material.color = new THREE.Color(def.cor);
-    if (luminoso) halo.material.color.lerp(new THREE.Color(0xffffff), 0.45).multiplyScalar(2.4);
+    if (luminoso) halo.material.color.lerp(new THREE.Color(0xffffff), 0.45).multiplyScalar(2.8);
     grupo.add(halo);
 
     let coroa: THREE.Sprite | null = null;
     if (luminoso) {
       coroa = new THREE.Sprite(this.materialHalo.clone() as THREE.SpriteMaterial);
       coroa.material.color = new THREE.Color(def.cor);
-      coroa.material.opacity = 0.42;
+      coroa.material.opacity = 0.5;
       grupo.add(coroa);
+    }
+
+    let nuvens: THREE.Mesh | null = null;
+    let atmosfera: THREE.Mesh | null = null;
+    if (def.id === 'terra') {
+      const mapaNuvens = texturaNuvens();
+      if (mapaNuvens) {
+        nuvens = new THREE.Mesh(
+          this.geometriaEsfera,
+          new THREE.MeshStandardMaterial({
+            map: mapaNuvens,
+            transparent: true,
+            opacity: 0.45,
+            depthWrite: false,
+            roughness: 1,
+          })
+        );
+        nuvens.scale.setScalar(1.01);
+        nuvens.rotation.x = malha.rotation.x;
+        grupo.add(nuvens);
+      }
+      atmosfera = new THREE.Mesh(
+        this.geometriaEsfera,
+        new THREE.MeshBasicMaterial({
+          color: 0x6eb6ff,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.BackSide,
+          depthWrite: false,
+        })
+      );
+      atmosfera.scale.setScalar(1.045);
+      grupo.add(atmosfera);
     }
 
     let aneis: THREE.Mesh | null = null;
     if (def.aneis) {
-      aneis = new THREE.Mesh(criarGeometriaAneis(), new THREE.MeshBasicMaterial({
-        map: texturaAneis(),
-        transparent: true,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      }));
+      aneis = new THREE.Mesh(
+        criarGeometriaAneis(),
+        new THREE.MeshBasicMaterial({
+          map: texturaAneis(),
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          opacity: 0.95,
+        })
+      );
       aneis.rotation.x = Math.PI / 2 + ((INCLINACAO_EIXO[def.id] ?? 0) * Math.PI) / 180;
       grupo.add(aneis);
     }
@@ -232,7 +319,7 @@ export class CenaSolar {
     if (luminoso) {
       // Sem atenuação com a distância: a lei do inverso do quadrado tornaria
       // Neptuno mil vezes mais escuro do que Mercúrio e invisível no ecrã.
-      luz = new THREE.PointLight(new THREE.Color(def.cor), 2.6, 0, 0);
+      luz = new THREE.PointLight(0xfff0c8, 3.4, 0, 0);
       grupo.add(luz);
     }
 
@@ -276,6 +363,8 @@ export class CenaSolar {
       malha,
       halo,
       coroa,
+      nuvens,
+      atmosfera,
       aneis,
       luz,
       trilha,
@@ -291,9 +380,16 @@ export class CenaSolar {
     this.cena.remove(obj.trilha);
     this.cena.remove(obj.orbita);
     obj.malha.material.dispose();
-    if (obj.malha.material.map) obj.malha.material.map.dispose();
     obj.halo.material.dispose();
     obj.coroa?.material.dispose();
+    obj.nuvens?.material &&
+      (Array.isArray(obj.nuvens.material)
+        ? obj.nuvens.material.forEach((m) => m.dispose())
+        : obj.nuvens.material.dispose());
+    obj.atmosfera?.material &&
+      (Array.isArray(obj.atmosfera.material)
+        ? obj.atmosfera.material.forEach((m) => m.dispose())
+        : obj.atmosfera.material.dispose());
     obj.trilha.geometry.dispose();
     (obj.trilha.material as THREE.Material).dispose();
     obj.orbita.geometry.dispose();
@@ -316,6 +412,7 @@ export class CenaSolar {
     const mudouComprimento = opcoes.comprimentoTrilha !== this.opcoes.comprimentoTrilha;
     this.opcoes = opcoes;
     this.plano.visible = opcoes.mostrarPlanoEcliptica;
+    this.bloomPass.enabled = opcoes.bloom;
     for (const obj of this.objetos.values()) {
       obj.trilha.visible = opcoes.mostrarTrilhas;
       if (mudouComprimento) this.redimensionarTrilha(obj);
@@ -357,7 +454,10 @@ export class CenaSolar {
       }
 
       const periodo = obj.def.periodoRotacaoDias;
-      if (periodo !== 0) obj.malha.rotation.y = ((2 * Math.PI) / periodo) * inst.tempo;
+      if (periodo !== 0) {
+        obj.malha.rotation.y = ((2 * Math.PI) / periodo) * inst.tempo;
+        if (obj.nuvens) obj.nuvens.rotation.y = obj.malha.rotation.y * 1.15;
+      }
     }
 
     this.atualizarFrenteDeOnda(inst);
@@ -505,8 +605,10 @@ export class CenaSolar {
 
   /** Desenha um fotograma e devolve as posições no ecrã para os rótulos em HTML. */
   desenhar(): Rotulo[] {
-    this.seguirAlvo();
-    this.controlos.update();
+    if (!this.cinemaAtivo) {
+      this.seguirAlvo();
+      this.controlos.update();
+    }
 
     const altura = this.renderer.domElement.clientHeight || 1;
     const escalaPorPixel = (2 * Math.tan((this.camara.fov * Math.PI) / 360)) / altura;
@@ -516,6 +618,8 @@ export class CenaSolar {
       const raio = this.raioVisual(obj.def.raioKm);
       obj.malha.scale.setScalar(raio);
       if (obj.aneis) obj.aneis.scale.setScalar(raio);
+      if (obj.nuvens) obj.nuvens.scale.setScalar(raio * 1.01);
+      if (obj.atmosfera) obj.atmosfera.scale.setScalar(raio * 1.045);
 
       const minimo = distancia * escalaPorPixel * PIXEIS_MINIMOS[obj.def.tipo];
       const tamanhoHalo = Math.max(raio * 2.8, minimo);
@@ -523,8 +627,9 @@ export class CenaSolar {
       obj.coroa?.scale.setScalar(tamanhoHalo * 2.7);
     }
 
-    this.renderer.render(this.cena, this.camara);
-    return this.opcoes.mostrarRotulos ? this.calcularRotulos() : [];
+    if (this.opcoes.bloom) this.compositor.render();
+    else this.renderer.render(this.cena, this.camara);
+    return this.opcoes.mostrarRotulos && !this.cinemaAtivo ? this.calcularRotulos() : [];
   }
 
   private calcularRotulos(): Rotulo[] {
@@ -560,7 +665,7 @@ export class CenaSolar {
   }
 
   private seguirAlvo(): void {
-    if (!this.seguido) return;
+    if (!this.seguido || this.cinemaAtivo) return;
     const obj = this.objetos.get(this.seguido);
     if (!obj || !obj.grupo.visible) return;
     const delta = obj.grupo.position.clone().sub(this.ultimaPosSeguida);
@@ -636,6 +741,8 @@ export class CenaSolar {
     const largura = this.tela.clientWidth || window.innerWidth;
     const altura = this.tela.clientHeight || window.innerHeight;
     this.renderer.setSize(largura, altura, false);
+    this.compositor.setSize(largura, altura);
+    this.bloomPass.resolution.set(largura, altura);
     this.camara.aspect = largura / altura;
     this.aplicarProjecao();
   }
@@ -647,6 +754,7 @@ export class CenaSolar {
     this.texturaHalo.dispose();
     this.materialHalo.dispose();
     this.controlos.dispose();
+    this.compositor.dispose();
     this.renderer.dispose();
   }
 }

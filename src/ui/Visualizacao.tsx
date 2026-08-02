@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { registarCena } from '../cinema/registoCena';
 import { fisica } from '../estado/ligacaoFisica';
 import { useLoja } from '../estado/loja';
 import { CenaSolar, type Rotulo } from '../visual/cena';
+import { carregarTexturasReais } from '../visual/texturas';
 
 /** Intervalo entre atualizações das etiquetas em HTML, em milissegundos. */
 const INTERVALO_ROTULOS = 66;
@@ -36,36 +38,48 @@ export function Visualizacao() {
 
   useEffect(() => {
     if (!tela.current) return;
-    const instancia = new CenaSolar(tela.current);
-    cena.current = instancia;
-    instancia.definirOpcoes(useLoja.getState().opcoesVisuais);
-    instancia.definirCorpos(fisica.definicoes);
-
-    const largarDefs = fisica.aoDefinicoes((defs) => instancia.definirCorpos(defs));
-
+    let vivo = true;
     let quadro = 0;
     let ultimoRotulo = 0;
-    const laco = () => {
-      const instantaneo = fisica.ultimo;
-      if (instantaneo) instancia.aplicarInstantaneo(instantaneo);
-      const novos = instancia.desenhar();
-      const agora = performance.now();
-      if (agora - ultimoRotulo > INTERVALO_ROTULOS) {
-        ultimoRotulo = agora;
-        definirRotulos(novos);
-      }
-      quadro = requestAnimationFrame(laco);
-    };
-    quadro = requestAnimationFrame(laco);
+    let instancia: CenaSolar | null = null;
+    let largarDefs: (() => void) | null = null;
+    let observador: ResizeObserver | null = null;
 
-    const observador = new ResizeObserver(() => instancia.redimensionar());
-    observador.observe(tela.current);
+    void carregarTexturasReais().then(() => {
+      if (!vivo || !tela.current) return;
+      instancia = new CenaSolar(tela.current);
+      cena.current = instancia;
+      registarCena(instancia);
+      instancia.definirOpcoes(useLoja.getState().opcoesVisuais);
+      instancia.definirCorpos(fisica.definicoes);
+
+      largarDefs = fisica.aoDefinicoes((defs) => instancia?.definirCorpos(defs));
+
+      const laco = () => {
+        if (!instancia) return;
+        const instantaneo = fisica.ultimo;
+        if (instantaneo) instancia.aplicarInstantaneo(instantaneo);
+        const novos = instancia.desenhar();
+        const agora = performance.now();
+        if (agora - ultimoRotulo > INTERVALO_ROTULOS) {
+          ultimoRotulo = agora;
+          definirRotulos(novos);
+        }
+        quadro = requestAnimationFrame(laco);
+      };
+      quadro = requestAnimationFrame(laco);
+
+      observador = new ResizeObserver(() => instancia?.redimensionar());
+      observador.observe(tela.current);
+    });
 
     return () => {
+      vivo = false;
       cancelAnimationFrame(quadro);
-      observador.disconnect();
-      largarDefs();
-      instancia.destruir();
+      observador?.disconnect();
+      largarDefs?.();
+      registarCena(null);
+      instancia?.destruir();
       cena.current = null;
     };
   }, []);

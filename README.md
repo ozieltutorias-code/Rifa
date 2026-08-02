@@ -30,10 +30,20 @@ Abre o endereço que o Vite mostrar (normalmente `http://localhost:5173`).
 ## O que podes fazer
 
 - **Cenários prontos** — Sol desaparece, Sol com metade/dobro da massa, Júpiter removido, Terra a 70% ou 145% da velocidade, estrela intrusa.
+- **Cutscenes** — cada cenário abre com uma câmara cinematográfica 3D. Com uma chave Gemini, o app pode pedir um clip ao **Google Veo**.
+- **Visual realista** — texturas planetárias reais, atmosfera na Terra, bloom e tom cinematográfico.
 - **Atraso da gravidade** — quando o Sol é removido, a Terra continua iluminada e em órbita durante ~8 min 20 s, porque a gravidade e a luz viajam à mesma velocidade.
 - **Inspetor de corpos** — massa, velocidade, elementos orbitais, temperatura de equilíbrio; podes alterar massa, velocidade ou remover qualquer corpo.
 - **Modelo térmico** — no cenário sem Sol, vê a temperatura à superfície da Terra a descer em tempo real.
 - **Dois modos de escala** — tamanhos comprimidos (visíveis) ou fisicamente exatos.
+
+## Google Veo (opcional)
+
+1. Cria uma chave em [Google AI Studio](https://aistudio.google.com/apikey)
+2. Em **Definições** do app, cola a chave e guarda
+3. Ou cria um ficheiro `.env` com `VITE_GEMINI_API_KEY=...` (ver `.env.example`)
+
+Sem chave, as cutscenes continuam a funcionar — só usam a câmara 3D da simulação.
 
 ## Como funciona
 

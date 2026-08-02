@@ -1,7 +1,140 @@
 import * as THREE from 'three';
 import type { TipoCorpo } from '../fisica/tipos';
 
-/** Gerador pseudoaleatório determinista, para que cada corpo tenha sempre o mesmo aspeto. */
+/**
+ * Mapas de superfície reais (baseados em dados públicos da NASA / Solar System
+ * Scope, redistribuídos pelo pacote threex.planets). Se o ficheiro falhar a
+ * carregar, cai no gerador procedimental antigo para a app nunca ficar sem pele.
+ */
+const MAPAS: Record<string, string> = {
+  sol: 'texturas/sun.jpg',
+  mercurio: 'texturas/mercurio.jpg',
+  venus: 'texturas/venus.jpg',
+  terra: 'texturas/terra.jpg',
+  lua: 'texturas/lua.jpg',
+  marte: 'texturas/marte.jpg',
+  jupiter: 'texturas/jupiter.jpg',
+  saturno: 'texturas/saturno.jpg',
+  urano: 'texturas/urano.jpg',
+  neptuno: 'texturas/neptuno.jpg',
+};
+
+const MAPA_NUVENS = 'texturas/nuvens.jpg';
+const MAPA_ANEIS = 'texturas/aneis.png';
+
+const carregador = new THREE.TextureLoader();
+const cache = new Map<string, THREE.Texture>();
+let aCarregar: Promise<void> | null = null;
+
+function preparar(textura: THREE.Texture): THREE.Texture {
+  textura.colorSpace = THREE.SRGBColorSpace;
+  textura.anisotropy = 8;
+  textura.wrapS = THREE.RepeatWrapping;
+  return textura;
+}
+
+function carregarUma(caminho: string): Promise<THREE.Texture | null> {
+  if (cache.has(caminho)) return Promise.resolve(cache.get(caminho)!);
+  return new Promise((resolver) => {
+    carregador.load(
+      caminho,
+      (t) => {
+        preparar(t);
+        cache.set(caminho, t);
+        resolver(t);
+      },
+      undefined,
+      () => resolver(null)
+    );
+  });
+}
+
+/** Pré-carrega todos os mapas para a primeira cena já nascer com aspeto real. */
+export function carregarTexturasReais(): Promise<void> {
+  if (aCarregar) return aCarregar;
+  const caminhos = [...Object.values(MAPAS), MAPA_NUVENS, MAPA_ANEIS];
+  aCarregar = Promise.all(caminhos.map(carregarUma)).then(() => undefined);
+  return aCarregar;
+}
+
+export function texturaCorpo(id: string, cor: string, tipo: TipoCorpo): THREE.Texture {
+  const caminho = MAPAS[id];
+  if (caminho && cache.has(caminho)) return cache.get(caminho)!;
+  return texturaProcedimental(id, cor, tipo);
+}
+
+export function texturaNuvens(): THREE.Texture | null {
+  return cache.get(MAPA_NUVENS) ?? null;
+}
+
+export function texturaAneis(): THREE.Texture {
+  const real = cache.get(MAPA_ANEIS);
+  if (real) {
+    // O ficheiro de origem é uma faixa colorida; convertemos numa textura com
+    // transparência nas falhas para os anéis de Saturno não parecerem um disco sólido.
+    return aneisComAlfa(real);
+  }
+  return aneisProcedimentais();
+}
+
+const cacheAneisAlfa = new WeakMap<THREE.Texture, THREE.Texture>();
+
+function aneisComAlfa(fonte: THREE.Texture): THREE.Texture {
+  const ja = cacheAneisAlfa.get(fonte);
+  if (ja) return ja;
+
+  const imagem = fonte.image as HTMLImageElement | ImageBitmap | undefined;
+  const largura = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = largura;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d')!;
+
+  if (imagem) {
+    ctx.drawImage(imagem as CanvasImageSource, 0, 0, largura, 1);
+    const dados = ctx.getImageData(0, 0, largura, 1);
+    for (let x = 0; x < largura; x++) {
+      const i = x * 4;
+      const t = x / largura;
+      let alfa = (dados.data[i] + dados.data[i + 1] + dados.data[i + 2]) / 255 / 3;
+      if (t > 0.56 && t < 0.63) alfa *= 0.08; // divisão de Cassini
+      if (t < 0.05 || t > 0.97) alfa = 0;
+      dados.data[i + 3] = Math.min(255, Math.floor(alfa * 255));
+    }
+    ctx.putImageData(dados, 0, 0);
+  }
+
+  const textura = preparar(new THREE.CanvasTexture(canvas));
+  cacheAneisAlfa.set(fonte, textura);
+  return textura;
+}
+
+/** Disco luminoso usado como halo do Sol e como ponto visível a grande distância. */
+export function texturaBrilho(): THREE.Texture {
+  const tamanho = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = tamanho;
+  canvas.height = tamanho;
+  const ctx = canvas.getContext('2d')!;
+  const gradiente = ctx.createRadialGradient(
+    tamanho / 2,
+    tamanho / 2,
+    0,
+    tamanho / 2,
+    tamanho / 2,
+    tamanho / 2
+  );
+  gradiente.addColorStop(0, 'rgba(255,255,255,1)');
+  gradiente.addColorStop(0.18, 'rgba(255,255,255,0.9)');
+  gradiente.addColorStop(0.42, 'rgba(255,220,140,0.35)');
+  gradiente.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gradiente;
+  ctx.fillRect(0, 0, tamanho, tamanho);
+  return preparar(new THREE.CanvasTexture(canvas));
+}
+
+// ---------------------------------------------------------------- procedimental
+
 function semente(valor: number): () => number {
   let a = valor >>> 0;
   return () => {
@@ -30,14 +163,7 @@ function ajustarLuminancia(cor: string, fator: number): string {
   return `#${c.getHexString()}`;
 }
 
-/**
- * Constrói a textura de superfície de um corpo por desenho procedimental.
- *
- * Evita ficheiros de imagem, o que mantém o projeto leve e sem dependências
- * externas: gigantes gasosos ganham bandas horizontais, corpos rochosos ganham
- * crateras e manchas, e a Terra ganha continentes e calotes polares.
- */
-export function texturaCorpo(id: string, cor: string, tipo: TipoCorpo): THREE.Texture {
+function texturaProcedimental(id: string, cor: string, tipo: TipoCorpo): THREE.Texture {
   const largura = 1024;
   const altura = 512;
   const canvas = document.createElement('canvas');
@@ -59,74 +185,25 @@ export function texturaCorpo(id: string, cor: string, tipo: TipoCorpo): THREE.Te
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    return finalizar(canvas);
+    return preparar(new THREE.CanvasTexture(canvas));
   }
 
   const gasoso = id === 'jupiter' || id === 'saturno' || id === 'urano' || id === 'neptuno';
-
   if (gasoso) {
     let y = 0;
     while (y < altura) {
       const espessura = 6 + aleatorio() * 34;
-      const desvio = 0.75 + aleatorio() * 0.5;
-      ctx.fillStyle = ajustarLuminancia(cor, desvio);
+      ctx.fillStyle = ajustarLuminancia(cor, 0.75 + aleatorio() * 0.5);
       ctx.globalAlpha = 0.75;
       ctx.fillRect(0, y, largura, espessura);
       y += espessura;
     }
-    ctx.globalAlpha = 0.5;
-    for (let i = 0; i < 40; i++) {
-      const cy = aleatorio() * altura;
-      ctx.fillStyle = ajustarLuminancia(cor, 0.8 + aleatorio() * 0.6);
-      ctx.beginPath();
-      ctx.ellipse(aleatorio() * largura, cy, 20 + aleatorio() * 90, 5 + aleatorio() * 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (id === 'jupiter') {
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = '#a34a32';
-      ctx.beginPath();
-      ctx.ellipse(largura * 0.62, altura * 0.63, 74, 32, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
     ctx.globalAlpha = 1;
-    return finalizar(canvas);
+    return preparar(new THREE.CanvasTexture(canvas));
   }
 
-  if (id === 'terra') {
-    ctx.fillStyle = '#1c5c99';
-    ctx.fillRect(0, 0, largura, altura);
-    ctx.fillStyle = '#2f7a3f';
-    for (let i = 0; i < 26; i++) {
-      const cx = aleatorio() * largura;
-      const cy = altura * 0.15 + aleatorio() * altura * 0.7;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      const lados = 7 + Math.floor(aleatorio() * 6);
-      for (let k = 0; k < lados; k++) {
-        const ang = (k / lados) * Math.PI * 2;
-        const raio = 22 + aleatorio() * 70;
-        ctx.lineTo(cx + Math.cos(ang) * raio, cy + Math.sin(ang) * raio * 0.62);
-      }
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.fillStyle = '#8a7a4f';
-    ctx.globalAlpha = 0.4;
-    for (let i = 0; i < 18; i++) {
-      ctx.beginPath();
-      ctx.ellipse(aleatorio() * largura, altura * 0.3 + aleatorio() * altura * 0.4, 18 + aleatorio() * 40, 10 + aleatorio() * 20, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#eef4f8';
-    ctx.fillRect(0, 0, largura, 26);
-    ctx.fillRect(0, altura - 30, largura, 30);
-    return finalizar(canvas);
-  }
-
-  for (let i = 0; i < 2600; i++) {
-    const r = 2 + aleatorio() * 26;
+  for (let i = 0; i < 2200; i++) {
+    const r = 2 + aleatorio() * 24;
     ctx.globalAlpha = 0.06 + aleatorio() * 0.18;
     ctx.fillStyle = ajustarLuminancia(cor, 0.6 + aleatorio() * 0.8);
     ctx.beginPath();
@@ -134,56 +211,19 @@ export function texturaCorpo(id: string, cor: string, tipo: TipoCorpo): THREE.Te
     ctx.fill();
   }
   ctx.globalAlpha = 1;
-  return finalizar(canvas);
+  return preparar(new THREE.CanvasTexture(canvas));
 }
 
-function finalizar(canvas: HTMLCanvasElement): THREE.Texture {
-  const textura = new THREE.CanvasTexture(canvas);
-  textura.colorSpace = THREE.SRGBColorSpace;
-  textura.anisotropy = 4;
-  textura.wrapS = THREE.RepeatWrapping;
-  return textura;
-}
-
-/** Disco luminoso usado como halo do Sol e como ponto visível a grande distância. */
-export function texturaBrilho(): THREE.Texture {
-  const tamanho = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = tamanho;
-  canvas.height = tamanho;
-  const ctx = canvas.getContext('2d')!;
-  const gradiente = ctx.createRadialGradient(
-    tamanho / 2,
-    tamanho / 2,
-    0,
-    tamanho / 2,
-    tamanho / 2,
-    tamanho / 2
-  );
-  gradiente.addColorStop(0, 'rgba(255,255,255,1)');
-  gradiente.addColorStop(0.18, 'rgba(255,255,255,0.85)');
-  gradiente.addColorStop(0.4, 'rgba(255,255,255,0.28)');
-  gradiente.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = gradiente;
-  ctx.fillRect(0, 0, tamanho, tamanho);
-  const textura = new THREE.CanvasTexture(canvas);
-  textura.colorSpace = THREE.SRGBColorSpace;
-  return textura;
-}
-
-/** Faixa de anéis com divisões, aplicada radialmente ao anel de Saturno. */
-export function texturaAneis(): THREE.Texture {
+function aneisProcedimentais(): THREE.Texture {
   const largura = 512;
   const canvas = document.createElement('canvas');
   canvas.width = largura;
   canvas.height = 1;
   const ctx = canvas.getContext('2d')!;
   const aleatorio = semente(9137);
-
   for (let x = 0; x < largura; x++) {
     const t = x / largura;
     let alfa = 0.75;
-    // Divisão de Cassini, a falha larga e escura visível da Terra.
     if (t > 0.56 && t < 0.63) alfa = 0.08;
     if (t < 0.08 || t > 0.97) alfa = 0;
     alfa *= 0.72 + aleatorio() * 0.28;
@@ -191,7 +231,5 @@ export function texturaAneis(): THREE.Texture {
     ctx.fillStyle = `rgba(${luz}, ${luz - 22}, ${luz - 62}, ${alfa})`;
     ctx.fillRect(x, 0, 1, 1);
   }
-  const textura = new THREE.CanvasTexture(canvas);
-  textura.colorSpace = THREE.SRGBColorSpace;
-  return textura;
+  return preparar(new THREE.CanvasTexture(canvas));
 }

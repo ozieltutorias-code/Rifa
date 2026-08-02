@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { guardarChaveApi, lerChaveApi, temChaveApi } from '../cinema/veoCliente';
 import { useInstantaneo } from '../estado/ligacaoFisica';
 import { useLoja } from '../estado/loja';
 
@@ -8,7 +10,12 @@ export function PainelAparencia() {
   const definirAtraso = useLoja((e) => e.definirAtrasoDaGravidade);
   const colisoes = useLoja((e) => e.colisoes);
   const definirColisoes = useLoja((e) => e.definirColisoes);
+  const preferirVeo = useLoja((e) => e.preferirVeo);
+  const definirPreferirVeo = useLoja((e) => e.definirPreferirVeo);
+  const iniciarCutscene = useLoja((e) => e.iniciarCutscene);
   const instantaneo = useInstantaneo(2);
+  const [chave, definirChave] = useState(() => lerChaveApi());
+  const [chaveGuardada, definirChaveGuardada] = useState(() => temChaveApi());
 
   return (
     <div className="painel__conteudo">
@@ -44,6 +51,11 @@ export function PainelAparencia() {
 
       <div className="bloco">
         <h3>Ver</h3>
+        <Interruptor
+          rotulo="Brilho cinematográfico (bloom)"
+          valor={opcoes.bloom}
+          aoMudar={(v) => definir({ bloom: v })}
+        />
         <Interruptor
           rotulo="Órbitas previstas"
           valor={opcoes.mostrarOrbitas}
@@ -81,6 +93,48 @@ export function PainelAparencia() {
             onChange={(e) => definir({ comprimentoTrilha: Number(e.target.value) })}
           />
         </label>
+      </div>
+
+      <div className="bloco">
+        <h3>Cutscenes e Google Veo</h3>
+        <p className="painel__intro">
+          Cada cenário abre com uma cutscene. Sem chave, é uma câmara 3D na própria simulação. Com
+          uma chave Gemini, o app pede um clip ao Google Veo e mostra-o quando estiver pronto.
+        </p>
+        <Interruptor
+          rotulo="Tentar gerar com Google Veo"
+          valor={preferirVeo}
+          aoMudar={definirPreferirVeo}
+        />
+        <label className="campo-chave">
+          <span>Chave da API Gemini</span>
+          <input
+            type="password"
+            value={chave}
+            placeholder="AIza…"
+            autoComplete="off"
+            onChange={(e) => definirChave(e.target.value)}
+          />
+        </label>
+        <div className="acoes">
+          <button
+            className="botao"
+            onClick={() => {
+              guardarChaveApi(chave);
+              definirChaveGuardada(temChaveApi());
+            }}
+          >
+            guardar chave
+          </button>
+          <button className="botao" onClick={() => iniciarCutscene()}>
+            repetir cutscene
+          </button>
+        </div>
+        <p className="painel__nota">
+          {chaveGuardada
+            ? 'Chave guardada neste browser. A geração consome créditos da tua conta Google.'
+            : 'Sem chave: as cutscenes usam só a câmara 3D. Cria uma em aistudio.google.com.'}
+        </p>
       </div>
 
       <div className="bloco">

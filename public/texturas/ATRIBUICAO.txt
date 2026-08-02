@@ -1,0 +1,6 @@
+Mapas planetários incluídos neste diretório.
+
+Origem: pacote threex.planets (jeromeetienne), baseado em dados públicos
+de observação planetária (NASA e derivados).
+
+Usados apenas para visualização educativa neste simulador.

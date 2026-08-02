@@ -3,6 +3,7 @@ import { useAceleracaoAutomatica } from './estado/aceleracaoAutomatica';
 import { useLoja, type Painel } from './estado/loja';
 import { BarraSuperior } from './ui/BarraSuperior';
 import { Controlos } from './ui/Controlos';
+import { CutsceneOverlay } from './ui/Cutscene';
 import { Introducao } from './ui/Introducao';
 import { PainelAparencia } from './ui/PainelAparencia';
 import { PainelCenarios } from './ui/PainelCenarios';
@@ -21,6 +22,7 @@ export default function App() {
   const painel = useLoja((e) => e.painel);
   const abrirPainel = useLoja((e) => e.abrirPainel);
   const mostrarIntroducao = useLoja((e) => e.mostrarIntroducao);
+  const cutsceneAtiva = useLoja((e) => e.cutsceneAtiva);
   const alternarReproducao = useLoja((e) => e.alternarReproducao);
 
   useAceleracaoAutomatica();
@@ -48,7 +50,7 @@ export default function App() {
         coluna encostada ao fundo, o que impede painel, separadores e controlos
         de se taparem uns aos outros seja qual for a altura que ocupem.
       */}
-      <div className="empilhado">
+      <div className={`empilhado${cutsceneAtiva ? ' empilhado--oculto' : ''}`}>
         {painel && (
           <aside className="painel">
             <button
@@ -83,6 +85,7 @@ export default function App() {
         <Controlos />
       </div>
 
+      <CutsceneOverlay />
       {mostrarIntroducao && <Introducao />}
     </div>
   );
