@@ -1,0 +1,42 @@
+{
+  "name": "simulador-sistema-solar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulador do Sistema Solar com física de N-corpos real e cenários hipotéticos.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tipos": "tsc --noEmit",
+    "verificar": "tsx ferramentas/verificar-fisica.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ozieltutorias-code/Rifa.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ozieltutorias-code/Rifa/issues"
+  },
+  "homepage": "https://github.com/ozieltutorias-code/Rifa#readme",
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@types/three": "^0.185.3",
+    "@vitejs/plugin-react": "^6.0.5",
+    "playwright": "^1.62.1",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.0"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "three": "^0.185.1",
+    "zustand": "^5.0.14"
+  }
+}
