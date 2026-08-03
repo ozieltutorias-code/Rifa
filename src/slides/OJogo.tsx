@@ -1,6 +1,6 @@
 interface Props {
+  aoAvancar: () => void;
   aoVoltar: () => void;
-  aoReiniciar: () => void;
 }
 
 const PILARES = [
@@ -31,7 +31,7 @@ const PILARES = [
  *
  * Uma promessa central, depois os pilares em lista limpa (sem cartões).
  */
-export function OJogo({ aoVoltar, aoReiniciar }: Props) {
+export function OJogo({ aoAvancar, aoVoltar }: Props) {
   return (
     <section className="slide slide--jogo" aria-labelledby="titulo-jogo">
       <div className="slide__fundo slide__fundo--jogo" aria-hidden="true" />
@@ -60,8 +60,8 @@ export function OJogo({ aoVoltar, aoReiniciar }: Props) {
           <button className="cta cta--fantasma" onClick={aoVoltar}>
             Voltar
           </button>
-          <button className="cta cta--principal" onClick={aoReiniciar}>
-            Voltar à capa
+          <button className="cta cta--principal" onClick={aoAvancar}>
+            Ver o mercado
           </button>
         </div>
       </div>

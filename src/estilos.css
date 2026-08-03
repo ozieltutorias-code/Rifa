@@ -143,8 +143,16 @@ button {
     linear-gradient(145deg, #071018 0%, #122033 52%, #0a1520 100%);
 }
 
+.slide__fundo--mercado {
+  background:
+    radial-gradient(ellipse 65% 50% at 80% 20%, rgba(231, 192, 122, 0.2), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 15% 85%, rgba(159, 212, 224, 0.12), transparent 50%),
+    linear-gradient(155deg, #08141f 0%, #152536 50%, #0b1520 100%);
+}
+
 .slide__fundo--problema::after,
-.slide__fundo--jogo::after {
+.slide__fundo--jogo::after,
+.slide__fundo--mercado::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -276,6 +284,11 @@ button {
   gap: 22px 28px;
   margin-top: 28px;
   max-width: 560px;
+}
+
+.provas--tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 760px;
 }
 
 /* ----------------------------------------------------------------- pilares */
@@ -503,6 +516,10 @@ button {
   }
 
   .provas {
+    grid-template-columns: 1fr;
+  }
+
+  .provas--tres {
     grid-template-columns: 1fr;
   }
 

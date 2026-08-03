@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Capa } from './slides/Capa';
+import { Mercado } from './slides/Mercado';
 import { OJogo } from './slides/OJogo';
 import { Problema } from './slides/Problema';
 import { SLIDES, type SlideId } from './slides/tipos';
@@ -49,7 +50,13 @@ export default function App() {
 
       {slide === 'capa' && <Capa aoAvancar={avancar} />}
       {slide === 'problema' && <Problema aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'jogo' && <OJogo aoVoltar={voltar} aoReiniciar={() => irPara('capa')} />}
+      {slide === 'jogo' && <OJogo aoAvancar={avancar} aoVoltar={voltar} />}
+      {slide === 'mercado' && (
+        <Mercado
+          aoAvancar={() => irPara('capa')}
+          aoVoltar={voltar}
+        />
+      )}
     </div>
   );
 }
