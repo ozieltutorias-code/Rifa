@@ -1,9 +1,10 @@
 interface Props {
   aoAvancar: () => void;
   aoRoteiro: () => void;
+  aoPrototipo: () => void;
 }
 
-export function Capa({ aoAvancar, aoRoteiro }: Props) {
+export function Capa({ aoAvancar, aoRoteiro, aoPrototipo }: Props) {
   return (
     <section className="slide slide--capa" aria-labelledby="marca-astrojornada">
       <div className="capa__ceu" aria-hidden="true">
@@ -32,12 +33,15 @@ export function Capa({ aoAvancar, aoRoteiro }: Props) {
           <button className="cta cta--fantasma" onClick={aoRoteiro}>
             Missão 0 · Roteiro
           </button>
+          <button className="cta cta--fantasma" onClick={aoPrototipo}>
+            Protótipo Unity
+          </button>
           <a
             className="cta cta--fantasma"
-            href={`${import.meta.env.BASE_URL}downloads/astrojornada-imagens.zip`}
-            download="astrojornada-imagens.zip"
+            href={`${import.meta.env.BASE_URL}downloads/astrojornada-scripts-unity.zip`}
+            download="astrojornada-scripts-unity.zip"
           >
-            Baixar imagens
+            Baixar scripts
           </a>
         </div>
       </div>

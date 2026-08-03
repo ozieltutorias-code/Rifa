@@ -8,4 +8,5 @@ capturas/
 
 # Pacotes gerados para download
 public/downloads/*.zip
+!public/downloads/.gitkeep
 dist/

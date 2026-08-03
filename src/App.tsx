@@ -20,16 +20,21 @@ import { Recompensas } from './roteiro/Recompensas';
 import { Regras } from './roteiro/Regras';
 import { Scanner } from './roteiro/Scanner';
 import { ROTEIRO, type RoteiroId } from './roteiro/tipos';
+import { ListaScripts } from './prototipo/ListaScripts';
+import { PROTOTIPO, type PrototipoId } from './prototipo/tipos';
 
-type Modo = 'pitch' | 'roteiro';
+type Modo = 'pitch' | 'roteiro' | 'prototipo';
 
 export default function App() {
   const [modo, definirModo] = useState<Modo>('pitch');
   const [slide, definirSlide] = useState<SlideId>('capa');
   const [roteiro, definirRoteiro] = useState<RoteiroId>('missao');
+  const [prototipo, definirPrototipo] = useState<PrototipoId>('lista');
 
-  const lista = modo === 'pitch' ? SLIDES : ROTEIRO;
-  const ativo = modo === 'pitch' ? slide : roteiro;
+  const lista =
+    modo === 'pitch' ? SLIDES : modo === 'roteiro' ? ROTEIRO : PROTOTIPO;
+  const ativo =
+    modo === 'pitch' ? slide : modo === 'roteiro' ? roteiro : prototipo;
   const indice = lista.findIndex((s) => s.id === ativo);
 
   const irPitch = useCallback((id: SlideId) => {
@@ -42,18 +47,25 @@ export default function App() {
     definirRoteiro(id);
   }, []);
 
+  const irPrototipo = useCallback((id: PrototipoId = 'lista') => {
+    definirModo('prototipo');
+    definirPrototipo(id);
+  }, []);
+
   const avancar = useCallback(() => {
     const proximo = lista[Math.min(indice + 1, lista.length - 1)];
     if (!proximo) return;
     if (modo === 'pitch') definirSlide(proximo.id as SlideId);
-    else definirRoteiro(proximo.id as RoteiroId);
+    else if (modo === 'roteiro') definirRoteiro(proximo.id as RoteiroId);
+    else definirPrototipo(proximo.id as PrototipoId);
   }, [indice, lista, modo]);
 
   const voltar = useCallback(() => {
     const anterior = lista[Math.max(indice - 1, 0)];
     if (!anterior) return;
     if (modo === 'pitch') definirSlide(anterior.id as SlideId);
-    else definirRoteiro(anterior.id as RoteiroId);
+    else if (modo === 'roteiro') definirRoteiro(anterior.id as RoteiroId);
+    else definirPrototipo(anterior.id as PrototipoId);
   }, [indice, lista, modo]);
 
   useEffect(() => {
@@ -74,22 +86,27 @@ export default function App() {
   useEffect(() => {
     const el = document.querySelector<HTMLElement>('.slide');
     if (el) el.scrollTop = 0;
-  }, [modo, slide, roteiro]);
+  }, [modo, slide, roteiro, prototipo]);
 
   return (
     <div className="aplicacao">
-      <nav className="trilhos" aria-label={modo === 'pitch' ? 'Pitch' : 'Roteiro'}>
+      <nav
+        className="trilhos"
+        aria-label={
+          modo === 'pitch' ? 'Pitch' : modo === 'roteiro' ? 'Roteiro' : 'Protótipo'
+        }
+      >
         {lista.map((s) => (
           <button
             key={s.id}
             className={`trilho${s.id === ativo ? ' trilho--ativo' : ''}`}
             aria-current={s.id === ativo ? 'true' : undefined}
             aria-label={`Secção ${s.rotulo}`}
-            onClick={() =>
-              modo === 'pitch'
-                ? irPitch(s.id as SlideId)
-                : irRoteiro(s.id as RoteiroId)
-            }
+            onClick={() => {
+              if (modo === 'pitch') irPitch(s.id as SlideId);
+              else if (modo === 'roteiro') irRoteiro(s.id as RoteiroId);
+              else irPrototipo(s.id as PrototipoId);
+            }}
           />
         ))}
       </nav>
@@ -97,7 +114,11 @@ export default function App() {
       {modo === 'pitch' && (
         <>
           {slide === 'capa' && (
-            <Capa aoAvancar={avancar} aoRoteiro={() => irRoteiro('missao')} />
+            <Capa
+              aoAvancar={avancar}
+              aoRoteiro={() => irRoteiro('missao')}
+              aoPrototipo={() => irPrototipo('lista')}
+            />
           )}
           {slide === 'problema' && <Problema aoAvancar={avancar} aoVoltar={voltar} />}
           {slide === 'jogo' && <OJogo aoAvancar={avancar} aoVoltar={voltar} />}
@@ -143,6 +164,13 @@ export default function App() {
             <Regras aoAvancar={() => irRoteiro('missao')} aoVoltar={voltar} />
           )}
         </>
+      )}
+
+      {modo === 'prototipo' && prototipo === 'lista' && (
+        <ListaScripts
+          aoPitch={() => irPitch('capa')}
+          aoRoteiro={() => irRoteiro('missao')}
+        />
       )}
     </div>
   );
