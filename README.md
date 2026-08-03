@@ -16,9 +16,14 @@ Na capa: **Ver o pitch** (10 slides) ou **Missão 0 · Roteiro** (entregável 2/
 ## Entregáveis
 
 1. **Pitch** — capa, problema, jogo, mercado, concorrência, monetização, roadmap, equipa, pedido, visão
-2. **Roteiro Missão 0** — *O Despertar do Comandante* (abertura + 5 partes) — ver também `docs/missao-0-roteiro.md`
-3. *(próximo)* — protótipo jogável / GDD de produção
+2. **Roteiro Missão 0** — *O Despertar do Comandante* — ver `docs/missao-0-roteiro.md`
+3. **Protótipo Unity** — física da nave (+ escaneamento / gerenciamento) — ver `prototipo-unity/`
 
-## Próximo
+## Protótipo Unity
 
-Entregável 3/3 ou implementação Unity do tutorial.
+```bash
+# Scripts em:
+prototipo-unity/Assets/Scripts/NaveController.cs
+```
+
+Abre a pasta `prototipo-unity` na Unity 6 (ou copia `Assets/Scripts` para o teu projeto). Anexa `NaveController` no objeto **Nave** com Rigidbody.
