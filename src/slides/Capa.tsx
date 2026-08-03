@@ -1,8 +1,9 @@
 interface Props {
   aoAvancar: () => void;
+  aoRoteiro: () => void;
 }
 
-export function Capa({ aoAvancar }: Props) {
+export function Capa({ aoAvancar, aoRoteiro }: Props) {
   return (
     <section className="slide slide--capa" aria-labelledby="marca-astrojornada">
       <div className="capa__ceu" aria-hidden="true">
@@ -26,7 +27,10 @@ export function Capa({ aoAvancar }: Props) {
 
         <div className="capa__ctas">
           <button className="cta cta--principal" onClick={aoAvancar}>
-            Ver o problema
+            Ver o pitch
+          </button>
+          <button className="cta cta--fantasma" onClick={aoRoteiro}>
+            Missão 0 · Roteiro
           </button>
         </div>
       </div>

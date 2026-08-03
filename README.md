@@ -11,21 +11,14 @@ npm install
 npm run dev
 ```
 
-## Estado atual
+Na capa: **Ver o pitch** (10 slides) ou **Missão 0 · Roteiro** (entregável 2/3).
 
-Pitch visual com dez slides:
+## Entregáveis
 
-1. **Capa** — marca e promessa
-2. **O problema** — culpa do ecrã, edugames abandonados, lacuna STEM
-3. **O jogo** — exploração, ciência como mecânica, modos partilhados, enciclopédia, EVA
-4. **Mercado** — US$ 37 Bi → US$ 130 Bi, CAGR +20%, Steam Top 5, escolas BR R$ 4,2 Bi
-5. **Concorrência** — Kerbal, No Man's Sky, Minecraft Education, Outer Wilds vs Astrojornada
-6. **Monetização** — B2C premium, licenças escolares, DLCs, parcerias, merch
-7. **Roadmap** — 18 meses, R$ 450.000 até ao lançamento
-8. **Equipa** — fundador definido; Unity, arte, som, ciência e QA a juntar-se
-9. **O pedido** — R$ 450 mil semente, fontes, uso dos recursos, break-even
-10. **Visão final** — citação, contacto e estado do projeto
+1. **Pitch** — capa, problema, jogo, mercado, concorrência, monetização, roadmap, equipa, pedido, visão
+2. **Roteiro Missão 0** — *O Despertar do Comandante* (abertura + 5 partes) — ver também `docs/missao-0-roteiro.md`
+3. *(próximo)* — protótipo jogável / GDD de produção
 
 ## Próximo
 
-Continuar o GDD e transformar isto no protótipo jogável.
+Entregável 3/3 ou implementação Unity do tutorial.

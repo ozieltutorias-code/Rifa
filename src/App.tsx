@@ -10,20 +10,49 @@ import { Problema } from './slides/Problema';
 import { Roadmap } from './slides/Roadmap';
 import { Visao } from './slides/Visao';
 import { SLIDES, type SlideId } from './slides/tipos';
+import { Abertura } from './roteiro/Abertura';
+import { CapaMissao } from './roteiro/CapaMissao';
+import { Inercia } from './roteiro/Inercia';
+import { MapaEstelar } from './roteiro/MapaEstelar';
+import { Movimentacao } from './roteiro/Movimentacao';
+import { Orbita } from './roteiro/Orbita';
+import { Scanner } from './roteiro/Scanner';
+import { ROTEIRO, type RoteiroId } from './roteiro/tipos';
+
+type Modo = 'pitch' | 'roteiro';
 
 export default function App() {
+  const [modo, definirModo] = useState<Modo>('pitch');
   const [slide, definirSlide] = useState<SlideId>('capa');
-  const indice = SLIDES.findIndex((s) => s.id === slide);
+  const [roteiro, definirRoteiro] = useState<RoteiroId>('missao');
 
-  const irPara = useCallback((id: SlideId) => definirSlide(id), []);
+  const lista = modo === 'pitch' ? SLIDES : ROTEIRO;
+  const ativo = modo === 'pitch' ? slide : roteiro;
+  const indice = lista.findIndex((s) => s.id === ativo);
+
+  const irPitch = useCallback((id: SlideId) => {
+    definirModo('pitch');
+    definirSlide(id);
+  }, []);
+
+  const irRoteiro = useCallback((id: RoteiroId) => {
+    definirModo('roteiro');
+    definirRoteiro(id);
+  }, []);
+
   const avancar = useCallback(() => {
-    const proximo = SLIDES[Math.min(indice + 1, SLIDES.length - 1)];
-    if (proximo) definirSlide(proximo.id);
-  }, [indice]);
+    const proximo = lista[Math.min(indice + 1, lista.length - 1)];
+    if (!proximo) return;
+    if (modo === 'pitch') definirSlide(proximo.id as SlideId);
+    else definirRoteiro(proximo.id as RoteiroId);
+  }, [indice, lista, modo]);
+
   const voltar = useCallback(() => {
-    const anterior = SLIDES[Math.max(indice - 1, 0)];
-    if (anterior) definirSlide(anterior.id);
-  }, [indice]);
+    const anterior = lista[Math.max(indice - 1, 0)];
+    if (!anterior) return;
+    if (modo === 'pitch') definirSlide(anterior.id as SlideId);
+    else definirRoteiro(anterior.id as RoteiroId);
+  }, [indice, lista, modo]);
 
   useEffect(() => {
     const aoTeclar = (e: KeyboardEvent) => {
@@ -41,34 +70,74 @@ export default function App() {
   }, [avancar, voltar]);
 
   useEffect(() => {
-    const ativo = document.querySelector<HTMLElement>('.slide');
-    if (ativo) ativo.scrollTop = 0;
-  }, [slide]);
+    const el = document.querySelector<HTMLElement>('.slide');
+    if (el) el.scrollTop = 0;
+  }, [modo, slide, roteiro]);
 
   return (
     <div className="aplicacao">
-      <nav className="trilhos" aria-label="Slides">
-        {SLIDES.map((s) => (
+      <nav className="trilhos" aria-label={modo === 'pitch' ? 'Pitch' : 'Roteiro'}>
+        {lista.map((s) => (
           <button
             key={s.id}
-            className={`trilho${s.id === slide ? ' trilho--ativo' : ''}`}
-            aria-current={s.id === slide ? 'true' : undefined}
-            aria-label={`Slide ${s.rotulo}`}
-            onClick={() => irPara(s.id)}
+            className={`trilho${s.id === ativo ? ' trilho--ativo' : ''}`}
+            aria-current={s.id === ativo ? 'true' : undefined}
+            aria-label={`Secção ${s.rotulo}`}
+            onClick={() =>
+              modo === 'pitch'
+                ? irPitch(s.id as SlideId)
+                : irRoteiro(s.id as RoteiroId)
+            }
           />
         ))}
       </nav>
 
-      {slide === 'capa' && <Capa aoAvancar={avancar} />}
-      {slide === 'problema' && <Problema aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'jogo' && <OJogo aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'mercado' && <Mercado aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'concorrencia' && <Concorrencia aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'monetizacao' && <Monetizacao aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'roadmap' && <Roadmap aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'equipa' && <Equipa aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'pedido' && <Pedido aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'visao' && <Visao aoAvancar={() => irPara('capa')} aoVoltar={voltar} />}
+      {modo === 'pitch' && (
+        <>
+          {slide === 'capa' && (
+            <Capa aoAvancar={avancar} aoRoteiro={() => irRoteiro('missao')} />
+          )}
+          {slide === 'problema' && <Problema aoAvancar={avancar} aoVoltar={voltar} />}
+          {slide === 'jogo' && <OJogo aoAvancar={avancar} aoVoltar={voltar} />}
+          {slide === 'mercado' && <Mercado aoAvancar={avancar} aoVoltar={voltar} />}
+          {slide === 'concorrencia' && (
+            <Concorrencia aoAvancar={avancar} aoVoltar={voltar} />
+          )}
+          {slide === 'monetizacao' && (
+            <Monetizacao aoAvancar={avancar} aoVoltar={voltar} />
+          )}
+          {slide === 'roadmap' && <Roadmap aoAvancar={avancar} aoVoltar={voltar} />}
+          {slide === 'equipa' && <Equipa aoAvancar={avancar} aoVoltar={voltar} />}
+          {slide === 'pedido' && <Pedido aoAvancar={avancar} aoVoltar={voltar} />}
+          {slide === 'visao' && (
+            <Visao aoAvancar={() => irPitch('capa')} aoVoltar={voltar} />
+          )}
+        </>
+      )}
+
+      {modo === 'roteiro' && (
+        <>
+          {roteiro === 'missao' && (
+            <CapaMissao aoAvancar={avancar} aoPitch={() => irPitch('capa')} />
+          )}
+          {roteiro === 'abertura' && (
+            <Abertura aoAvancar={avancar} aoVoltar={voltar} />
+          )}
+          {roteiro === 'movimentacao' && (
+            <Movimentacao aoAvancar={avancar} aoVoltar={voltar} />
+          )}
+          {roteiro === 'inercia' && (
+            <Inercia aoAvancar={avancar} aoVoltar={voltar} />
+          )}
+          {roteiro === 'scanner' && (
+            <Scanner aoAvancar={avancar} aoVoltar={voltar} />
+          )}
+          {roteiro === 'orbita' && <Orbita aoAvancar={avancar} aoVoltar={voltar} />}
+          {roteiro === 'mapa' && (
+            <MapaEstelar aoAvancar={() => irRoteiro('missao')} aoVoltar={voltar} />
+          )}
+        </>
+      )}
     </div>
   );
 }
