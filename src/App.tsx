@@ -137,7 +137,10 @@ export default function App() {
           {roteiro === 'orbita' && <Orbita aoAvancar={avancar} aoVoltar={voltar} />}
           {roteiro === 'mapa' && <MapaEstelar aoAvancar={avancar} aoVoltar={voltar} />}
           {roteiro === 'recompensas' && (
-            <Recompensas aoAvancar={() => irRoteiro('missao')} aoVoltar={voltar} />
+            <Recompensas aoAvancar={avancar} aoVoltar={voltar} />
+          )}
+          {roteiro === 'regras' && (
+            <Regras aoAvancar={() => irRoteiro('missao')} aoVoltar={voltar} />
           )}
         </>
       )}

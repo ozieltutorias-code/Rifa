@@ -1041,6 +1041,55 @@ button {
   color: var(--papel-suave);
 }
 
+/* ------------------------------------------------------------------ regras */
+
+.regras {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 780px;
+}
+
+.regra {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(244, 239, 230, 0.12);
+}
+
+.regra:last-child {
+  border-bottom: 1px solid rgba(244, 239, 230, 0.12);
+}
+
+.regra__num {
+  font-family: var(--fonte-marca);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ouro);
+  padding-top: 4px;
+}
+
+.regra strong {
+  display: block;
+  font-family: var(--fonte-marca);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.regra p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--papel-suave);
+  line-height: 1.4;
+  max-width: 48ch;
+}
+
 @keyframes pulso-cta {
   0%,
   100% {
@@ -1357,5 +1406,9 @@ button {
   .recompensa {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+
+  .regra {
+    grid-template-columns: 36px 1fr;
   }
 }
