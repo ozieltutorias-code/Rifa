@@ -63,7 +63,7 @@ export function Mercado({ aoAvancar, aoVoltar }: Props) {
             Voltar
           </button>
           <button className="cta cta--principal" onClick={aoAvancar}>
-            Voltar à capa
+            Ver a concorrência
           </button>
         </div>
       </div>

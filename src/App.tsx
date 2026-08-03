@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Capa } from './slides/Capa';
+import { Concorrencia } from './slides/Concorrencia';
 import { Mercado } from './slides/Mercado';
 import { OJogo } from './slides/OJogo';
 import { Problema } from './slides/Problema';
@@ -51,11 +52,9 @@ export default function App() {
       {slide === 'capa' && <Capa aoAvancar={avancar} />}
       {slide === 'problema' && <Problema aoAvancar={avancar} aoVoltar={voltar} />}
       {slide === 'jogo' && <OJogo aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'mercado' && (
-        <Mercado
-          aoAvancar={() => irPara('capa')}
-          aoVoltar={voltar}
-        />
+      {slide === 'mercado' && <Mercado aoAvancar={avancar} aoVoltar={voltar} />}
+      {slide === 'concorrencia' && (
+        <Concorrencia aoAvancar={() => irPara('capa')} aoVoltar={voltar} />
       )}
     </div>
   );

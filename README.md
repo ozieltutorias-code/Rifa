@@ -19,6 +19,7 @@ Pitch visual com quatro slides:
 2. **O problema** — culpa do ecrã, edugames abandonados, lacuna STEM
 3. **O jogo** — exploração, ciência como mecânica, modos partilhados, enciclopédia, EVA
 4. **Mercado** — US$ 37 Bi → US$ 130 Bi, CAGR +20%, Steam Top 5, escolas BR R$ 4,2 Bi
+5. **Concorrência** — Kerbal, No Man's Sky, Minecraft Education, Outer Wilds vs Astrojornada
 
 ## Próximo
 
