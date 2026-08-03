@@ -40,6 +40,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', aoTeclar);
   }, [avancar, voltar]);
 
+  useEffect(() => {
+    const ativo = document.querySelector<HTMLElement>('.slide');
+    if (ativo) ativo.scrollTop = 0;
+  }, [slide]);
+
   return (
     <div className="aplicacao">
       <nav className="trilhos" aria-label="Slides">

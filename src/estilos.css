@@ -875,10 +875,16 @@ button {
     transform: translateX(50%);
   }
 
-  .capa__composicao,
-  .slide__conteudo {
+  .capa__composicao {
     padding: 28px 22px 78px;
     justify-content: flex-end;
+  }
+
+  .slide__conteudo {
+    height: auto;
+    min-height: 100%;
+    padding: 28px 22px calc(96px + env(safe-area-inset-bottom, 0px));
+    justify-content: flex-start;
   }
 
   .capa__marca {
@@ -887,7 +893,38 @@ button {
   }
 
   .slide__titulo {
-    font-size: clamp(24px, 7vw, 34px);
+    font-size: clamp(22px, 6.5vw, 32px);
+  }
+
+  .slide--roadmap .slide__titulo {
+    font-size: clamp(20px, 5.8vw, 28px);
+  }
+
+  .slide--roadmap .slide__apoio,
+  .slide--roadmap .slide__lacuna {
+    margin-top: 16px;
+    font-size: 13.5px;
+  }
+
+  .slide--roadmap .pilares {
+    margin-top: 16px;
+  }
+
+  .slide--roadmap .pilar {
+    padding: 10px 0;
+    gap: 10px;
+  }
+
+  .slide--roadmap .pilar strong {
+    font-size: 16px;
+  }
+
+  .slide--roadmap .pilar p {
+    font-size: 13px;
+  }
+
+  .slide--roadmap .slide__nav {
+    margin-top: 20px;
   }
 
   .provas {
