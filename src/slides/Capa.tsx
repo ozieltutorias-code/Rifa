@@ -32,6 +32,13 @@ export function Capa({ aoAvancar, aoRoteiro }: Props) {
           <button className="cta cta--fantasma" onClick={aoRoteiro}>
             Missão 0 · Roteiro
           </button>
+          <a
+            className="cta cta--fantasma"
+            href={`${import.meta.env.BASE_URL}downloads/astrojornada-imagens.zip`}
+            download="astrojornada-imagens.zip"
+          >
+            Baixar imagens
+          </a>
         </div>
       </div>
     </section>

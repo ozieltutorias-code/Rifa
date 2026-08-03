@@ -5,3 +5,7 @@ dist/
 .DS_Store
 capturas/
 .env
+
+# Pacotes gerados para download
+public/downloads/*.zip
+dist/
