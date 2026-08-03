@@ -136,7 +136,7 @@ export function Concorrencia({ aoAvancar, aoVoltar }: Props) {
             Voltar
           </button>
           <button className="cta cta--principal" onClick={aoAvancar}>
-            Voltar à capa
+            Ver monetização
           </button>
         </div>
       </div>

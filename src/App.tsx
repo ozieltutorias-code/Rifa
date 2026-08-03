@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Capa } from './slides/Capa';
 import { Concorrencia } from './slides/Concorrencia';
+import { Equipa } from './slides/Equipa';
 import { Mercado } from './slides/Mercado';
+import { Monetizacao } from './slides/Monetizacao';
 import { OJogo } from './slides/OJogo';
 import { Problema } from './slides/Problema';
+import { Roadmap } from './slides/Roadmap';
 import { SLIDES, type SlideId } from './slides/tipos';
 
 export default function App() {
@@ -53,9 +56,10 @@ export default function App() {
       {slide === 'problema' && <Problema aoAvancar={avancar} aoVoltar={voltar} />}
       {slide === 'jogo' && <OJogo aoAvancar={avancar} aoVoltar={voltar} />}
       {slide === 'mercado' && <Mercado aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'concorrencia' && (
-        <Concorrencia aoAvancar={() => irPara('capa')} aoVoltar={voltar} />
-      )}
+      {slide === 'concorrencia' && <Concorrencia aoAvancar={avancar} aoVoltar={voltar} />}
+      {slide === 'monetizacao' && <Monetizacao aoAvancar={avancar} aoVoltar={voltar} />}
+      {slide === 'roadmap' && <Roadmap aoAvancar={avancar} aoVoltar={voltar} />}
+      {slide === 'equipa' && <Equipa aoAvancar={() => irPara('capa')} aoVoltar={voltar} />}
     </div>
   );
 }
