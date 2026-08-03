@@ -29,7 +29,17 @@ Ficheiro: [`../prototipo-unity/Assets/Scripts/SistemaDeEscaneamento.cs`](../prot
 
 Ficheiro: [`../prototipo-unity/Assets/Scripts/ObjetoEscaneavel.cs`](../prototipo-unity/Assets/Scripts/ObjetoEscaneavel.cs)
 
-## Stubs (substituir pelos scripts oficiais 4–5)
+## Script 4 — `GameManager.cs`
 
-- `GameManager.cs`
+**Onde anexar:** GameObject vazio `GameManager` (DontDestroyOnLoad).
+
+- Singleton + save/load (PlayerPrefs)
+- Matéria Escura, objetos escaneados, créditos
+- Dificuldade: Explorador (0) / Astrônomo (1)
+- UI opcional dos contadores
+
+Ficheiro: [`../prototipo-unity/Assets/Scripts/GameManager.cs`](../prototipo-unity/Assets/Scripts/GameManager.cs)
+
+## Stub restante (script 5)
+
 - `EnciclopediaManager.cs`
