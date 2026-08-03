@@ -13,10 +13,10 @@ Sistema de física da nave + escaneamento + gerenciamento.
 |---|---|---|---|
 | 1 | `NaveController.cs` | Objeto **Nave** + Rigidbody | ✅ |
 | 2 | `SistemaDeEscaneamento.cs` | **Main Camera** | ✅ |
-| — | `ObjetoEscaneavel.cs` | Estação / Satélite / Detrito | ✅ stub (substituir se vier script completo) |
+| 3 | `ObjetoEscaneavel.cs` | Estação / Satélite / Detrito / planetas | ✅ |
 | — | `GameManager.cs` | GameObject **GameManager** | ✅ stub |
 | — | `EnciclopediaManager.cs` | GameObject **EnciclopediaManager** | ✅ stub |
-| 3–5 | *(a receber)* | — | ⏳ |
+| 4–5 | *(a receber)* | — | ⏳ |
 
 Pasta: `prototipo-unity/Assets/Scripts/`
 

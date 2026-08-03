@@ -19,12 +19,17 @@ Ficheiro: [`../prototipo-unity/Assets/Scripts/NaveController.cs`](../prototipo-u
 
 Ficheiro: [`../prototipo-unity/Assets/Scripts/SistemaDeEscaneamento.cs`](../prototipo-unity/Assets/Scripts/SistemaDeEscaneamento.cs)
 
-Dependências incluídas como stub (substituir pelos scripts oficiais quando chegarem):
+## Script 3 — `ObjetoEscaneavel.cs`
 
-- `ObjetoEscaneavel.cs`
+**Onde anexar:** qualquer objeto escaneável (satélites, planetas, detritos) com Collider.
+
+- Nome, id da enciclopédia, descrição, curiosidade
+- Recompensa em Matéria Escura
+- Visual: ciano (pendente) → verde (escaneado) + emissão
+
+Ficheiro: [`../prototipo-unity/Assets/Scripts/ObjetoEscaneavel.cs`](../prototipo-unity/Assets/Scripts/ObjetoEscaneavel.cs)
+
+## Stubs (substituir pelos scripts oficiais 4–5)
+
 - `GameManager.cs`
 - `EnciclopediaManager.cs`
-
-## Scripts 3–5
-
-Aguardando (Raio Trator / gestores completos / missão).
