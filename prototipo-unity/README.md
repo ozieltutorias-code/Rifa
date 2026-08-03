@@ -4,40 +4,36 @@ Sistema de física da nave + escaneamento + gerenciamento.
 
 ## Requisitos
 
-- Unity **6** (ou API com `Rigidbody.linearVelocity` / `linearDamping`)
-- Cena com objeto **Nave** + `Rigidbody`
+- Unity **6** (API com `Rigidbody.linearVelocity` / `linearDamping`)
+- Pacote **Unity UI** (para `Image` / `Text` do scanner)
 
 ## Scripts
 
 | # | Ficheiro | Anexar em | Estado |
 |---|---|---|---|
-| 1 | `NaveController.cs` | Objeto **Nave** (com Rigidbody) | ✅ |
-| 2 | *(a receber)* | — | ⏳ |
-| 3 | *(a receber)* | — | ⏳ |
-| 4 | *(a receber)* | — | ⏳ |
-| 5 | *(a receber)* | — | ⏳ |
+| 1 | `NaveController.cs` | Objeto **Nave** + Rigidbody | ✅ |
+| 2 | `SistemaDeEscaneamento.cs` | **Main Camera** | ✅ |
+| — | `ObjetoEscaneavel.cs` | Estação / Satélite / Detrito | ✅ stub (substituir se vier script completo) |
+| — | `GameManager.cs` | GameObject **GameManager** | ✅ stub |
+| — | `EnciclopediaManager.cs` | GameObject **EnciclopediaManager** | ✅ stub |
+| 3–5 | *(a receber)* | — | ⏳ |
 
 Pasta: `prototipo-unity/Assets/Scripts/`
 
-## Setup rápido — Script 1
+## Setup — Scanner (Script 2)
 
-1. Abre/cria o projeto Unity em `prototipo-unity/` (ou copia `Assets/Scripts` para o teu projeto).
-2. Cria um GameObject **Nave** com `Rigidbody`.
-3. Anexa `NaveController`.
-4. (Opcional) Liga `particulasMotor` (ParticleSystem) e `somMotor` (AudioSource).
-5. Play — **W/S** aceleram, **A/D** + rato rodam, **Espaço** trava.
+1. Na **Main Camera**, anexa `SistemaDeEscaneamento`.
+2. Cria layer **Escaneavel** e define `camadaEscaneavel`.
+3. Nos objetos (Estação, Satélite, Detrito): Collider + `ObjetoEscaneavel` nessa layer.
+4. Liga UI: barra Image (Filled), painel, textos, mira.
+5. Na cena: GameObjects com `GameManager` e `EnciclopediaManager`.
+6. Play — aponta ao centro, segura **E** ~2s.
 
-## Controlos (NaveController)
+## Controlos
 
-| Input | Ação |
-|---|---|
-| W / S | Acelerar / ré |
-| A / D | Guinar (yaw) |
-| Rato | Pitch + roll |
-| Espaço | Freio (lerp da velocidade → 0) |
-
-## Notas de design (Missão 0)
-
-- Sem gravidade (`useGravity = false`)
-- Damping baixo → inércia no vácuo (Parte 2 do tutorial)
-- Sem Game Over neste controlador — erros são tratados pela EVA noutros sistemas
+| Input | Sistema | Ação |
+|---|---|---|
+| W / S | Nave | Acelerar / ré |
+| A / D + rato | Nave | Rotação |
+| Espaço | Nave | Freio |
+| E (segurar) | Scanner | Escanear objeto na mira |

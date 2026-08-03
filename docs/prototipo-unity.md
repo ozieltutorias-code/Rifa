@@ -6,12 +6,25 @@ Coração do protótipo jogável: física da nave, escaneamento e gerenciamento.
 
 **Onde anexar:** objeto `Nave` com `Rigidbody`.
 
-- Aceleração W/S, freio Espaço, rotação A/D + rato
-- Sem gravidade, damping baixo (inércia espacial)
-- Partículas e som do motor (opcional)
+Ficheiro: [`../prototipo-unity/Assets/Scripts/NaveController.cs`](../prototipo-unity/Assets/Scripts/NaveController.cs)
 
-Ficheiro: [`prototipo-unity/Assets/Scripts/NaveController.cs`](../prototipo-unity/Assets/Scripts/NaveController.cs)
+## Script 2 — `SistemaDeEscaneamento.cs`
 
-## Scripts 2–5
+**Onde anexar:** `Main Camera`.
 
-Aguardando os próximos ficheiros do entregável (Scanner, Raio Trator, Enciclopédia / Matéria Escura, Gerenciador de missão).
+- Raycast do centro do ecrã · layer escaneável
+- Segurar **E** durante `tempoParaEscanear` (2s)
+- Barra de progresso, painel de dados, áudio
+- Ao completar: Matéria Escura + Enciclopédia + popup
+
+Ficheiro: [`../prototipo-unity/Assets/Scripts/SistemaDeEscaneamento.cs`](../prototipo-unity/Assets/Scripts/SistemaDeEscaneamento.cs)
+
+Dependências incluídas como stub (substituir pelos scripts oficiais quando chegarem):
+
+- `ObjetoEscaneavel.cs`
+- `GameManager.cs`
+- `EnciclopediaManager.cs`
+
+## Scripts 3–5
+
+Aguardando (Raio Trator / gestores completos / missão).
