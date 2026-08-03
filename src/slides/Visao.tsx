@@ -19,26 +19,22 @@ export function Visao({ aoAvancar, aoVoltar }: Props) {
           <p className="visao__fecho">Esse mundo começa com o Astrojornada.</p>
         </blockquote>
 
-        <dl className="visao__contacto">
-          <div>
-            <dt>Contacto</dt>
-            <dd>
-              <a href="mailto:ozielv35@gmail.com">ozielv35@gmail.com</a>
-            </dd>
-          </div>
-          <div>
-            <dt>WhatsApp</dt>
-            <dd>
-              <a href="https://wa.me/5519990088307" rel="noopener noreferrer" target="_blank">
-                19 99008-8307
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>Estado</dt>
-            <dd>Pré-produção — protótipo em desenvolvimento</dd>
-          </div>
-        </dl>
+        <ul className="visao__contacto">
+          <li>
+            <span className="visao__rotulo">E-mail</span>
+            <a href="mailto:ozielv35@gmail.com">ozielv35@gmail.com</a>
+          </li>
+          <li>
+            <span className="visao__rotulo">WhatsApp</span>
+            <a href="https://wa.me/5519990088307" rel="noopener noreferrer" target="_blank">
+              (19) 99008-8307
+            </a>
+          </li>
+          <li>
+            <span className="visao__rotulo">Estado</span>
+            <span>Pré-produção — protótipo em desenvolvimento</span>
+          </li>
+        </ul>
 
         <div className="slide__nav">
           <button className="cta cta--fantasma" onClick={aoVoltar}>

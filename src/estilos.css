@@ -666,17 +666,25 @@ button {
 }
 
 .visao__contacto {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 28px;
+  list-style: none;
   margin: 36px 0 0;
-  max-width: 720px;
-  padding-top: 24px;
+  padding: 24px 0 0;
+  max-width: 420px;
   border-top: 1px solid rgba(244, 239, 230, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-.visao__contacto dt {
-  margin: 0 0 6px;
+.visao__contacto li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.1);
+}
+
+.visao__rotulo {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.18em;
@@ -684,17 +692,19 @@ button {
   color: var(--gelo);
 }
 
-.visao__contacto dd {
-  margin: 0;
+.visao__contacto a,
+.visao__contacto span:not(.visao__rotulo) {
   font-size: 15px;
-  color: var(--papel-suave);
+  color: var(--papel);
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .visao__contacto a {
-  color: var(--papel);
   text-decoration: none;
   border-bottom: 1px solid rgba(231, 192, 122, 0.45);
+  width: fit-content;
+  max-width: 100%;
   transition: border-color 0.2s, color 0.2s;
 }
 
@@ -933,10 +943,6 @@ button {
   .pedido-grelha {
     grid-template-columns: 1fr;
     gap: 24px;
-  }
-
-  .visao__contacto {
-    grid-template-columns: 1fr;
   }
 
   .visao__citacao {
