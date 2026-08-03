@@ -40,6 +40,16 @@ Ficheiro: [`../prototipo-unity/Assets/Scripts/ObjetoEscaneavel.cs`](../prototipo
 
 Ficheiro: [`../prototipo-unity/Assets/Scripts/GameManager.cs`](../prototipo-unity/Assets/Scripts/GameManager.cs)
 
-## Stub restante (script 5)
+## Script 5 — `EnciclopediaManager.cs`
 
-- `EnciclopediaManager.cs`
+**Onde anexar:** no mesmo objeto `GameManager` ou num objeto separado.
+
+- Lista de IDs desbloqueados
+- Persistência via PlayerPrefs
+- Progresso `%` sobre `totalEntradasPossiveis`
+
+Ficheiro: [`../prototipo-unity/Assets/Scripts/EnciclopediaManager.cs`](../prototipo-unity/Assets/Scripts/EnciclopediaManager.cs)
+
+## Estado
+
+Os **5 scripts** do coração do protótipo estão no repositório.

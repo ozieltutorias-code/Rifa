@@ -5,9 +5,9 @@ Sistema de física da nave + escaneamento + gerenciamento.
 ## Requisitos
 
 - Unity **6** (API com `Rigidbody.linearVelocity` / `linearDamping`)
-- Pacote **Unity UI** (para `Image` / `Text` do scanner)
+- Pacote **Unity UI** (para `Image` / `Text`)
 
-## Scripts
+## Scripts (completos)
 
 | # | Ficheiro | Anexar em | Estado |
 |---|---|---|---|
@@ -15,19 +15,17 @@ Sistema de física da nave + escaneamento + gerenciamento.
 | 2 | `SistemaDeEscaneamento.cs` | **Main Camera** | ✅ |
 | 3 | `ObjetoEscaneavel.cs` | Estação / Satélite / Detrito / planetas | ✅ |
 | 4 | `GameManager.cs` | GameObject vazio **GameManager** | ✅ |
-| — | `EnciclopediaManager.cs` | GameObject **EnciclopediaManager** | ✅ stub |
-| 5 | *(a receber)* | — | ⏳ |
+| 5 | `EnciclopediaManager.cs` | **GameManager** ou objeto separado | ✅ |
 
 Pasta: `prototipo-unity/Assets/Scripts/`
 
-## Setup — Scanner (Script 2)
+## Setup rápido
 
-1. Na **Main Camera**, anexa `SistemaDeEscaneamento`.
-2. Cria layer **Escaneavel** e define `camadaEscaneavel`.
-3. Nos objetos (Estação, Satélite, Detrito): Collider + `ObjetoEscaneavel` nessa layer.
-4. Liga UI: barra Image (Filled), painel, textos, mira.
-5. Na cena: GameObjects com `GameManager` e `EnciclopediaManager`.
-6. Play — aponta ao centro, segura **E** ~2s.
+1. Cria **Nave** + Rigidbody → `NaveController`.
+2. **Main Camera** → `SistemaDeEscaneamento` + UI (barra, painel, mira).
+3. Layer **Escaneavel**; objetos com Collider + `ObjetoEscaneavel`.
+4. GameObject **GameManager** → `GameManager` + `EnciclopediaManager` (ou objeto separado).
+5. Play — W/S/A/D, Espaço, mira + **E** ~2s.
 
 ## Controlos
 
