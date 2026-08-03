@@ -179,13 +179,29 @@ button {
     linear-gradient(150deg, #08131d 0%, #122033 50%, #0a1520 100%);
 }
 
+.slide__fundo--pedido {
+  background:
+    radial-gradient(ellipse 55% 50% at 20% 30%, rgba(231, 192, 122, 0.2), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 85% 80%, rgba(159, 212, 224, 0.1), transparent 50%),
+    linear-gradient(155deg, #071018 0%, #152436 50%, #0a1520 100%);
+}
+
+.slide__fundo--visao {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 40%, rgba(231, 192, 122, 0.14), transparent 60%),
+    radial-gradient(ellipse 40% 35% at 10% 15%, rgba(159, 212, 224, 0.12), transparent 50%),
+    linear-gradient(160deg, #060e16 0%, #101d2b 55%, #08131c 100%);
+}
+
 .slide__fundo--problema::after,
 .slide__fundo--jogo::after,
 .slide__fundo--mercado::after,
 .slide__fundo--concorrencia::after,
 .slide__fundo--monetizacao::after,
 .slide__fundo--roadmap::after,
-.slide__fundo--equipa::after {
+.slide__fundo--equipa::after,
+.slide__fundo--pedido::after,
+.slide__fundo--visao::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -558,6 +574,135 @@ button {
   color: rgba(244, 239, 230, 0.72);
 }
 
+/* ------------------------------------------------------------------- pedido */
+
+.pedido-grelha {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 28px 40px;
+  margin-top: 28px;
+  max-width: 880px;
+}
+
+.pedido__rotulo {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gelo);
+}
+
+.pedido__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid rgba(244, 239, 230, 0.14);
+}
+
+.pedido__lista li {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.1);
+  font-size: 14.5px;
+  color: var(--papel-suave);
+  line-height: 1.4;
+}
+
+.pedido__uso {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid rgba(244, 239, 230, 0.14);
+}
+
+.pedido__uso li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.1);
+  font-size: 15px;
+}
+
+.pedido__fatia {
+  font-family: var(--fonte-marca);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ouro);
+  min-width: 3.2ch;
+}
+
+/* -------------------------------------------------------------------- visão */
+
+.visao__citacao {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: 28ch;
+}
+
+.visao__citacao p {
+  margin: 0;
+  font-family: var(--fonte-marca);
+  font-size: clamp(22px, 3.6vw, 34px);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  color: var(--papel);
+  text-wrap: pretty;
+}
+
+.visao__fecho {
+  margin-top: 1em !important;
+  color: var(--ouro) !important;
+  font-weight: 700 !important;
+}
+
+.visao__contacto {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 28px;
+  margin: 36px 0 0;
+  max-width: 720px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(244, 239, 230, 0.14);
+}
+
+.visao__contacto dt {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gelo);
+}
+
+.visao__contacto dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--papel-suave);
+  line-height: 1.4;
+}
+
+.visao__contacto a {
+  color: var(--papel);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(231, 192, 122, 0.45);
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.visao__contacto a:hover {
+  color: var(--ouro);
+  border-bottom-color: var(--ouro);
+}
+
 /* --------------------------------------------------------------------- capa */
 
 .slide--capa {
@@ -783,5 +928,18 @@ button {
 
   .roadmap__valor {
     width: 100%;
+  }
+
+  .pedido-grelha {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .visao__contacto {
+    grid-template-columns: 1fr;
+  }
+
+  .visao__citacao {
+    max-width: none;
   }
 }

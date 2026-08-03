@@ -6,7 +6,9 @@ export type SlideId =
   | 'concorrencia'
   | 'monetizacao'
   | 'roadmap'
-  | 'equipa';
+  | 'equipa'
+  | 'pedido'
+  | 'visao';
 
 export const SLIDES: { id: SlideId; rotulo: string }[] = [
   { id: 'capa', rotulo: '01' },
@@ -17,4 +19,6 @@ export const SLIDES: { id: SlideId; rotulo: string }[] = [
   { id: 'monetizacao', rotulo: '06' },
   { id: 'roadmap', rotulo: '07' },
   { id: 'equipa', rotulo: '08' },
+  { id: 'pedido', rotulo: '09' },
+  { id: 'visao', rotulo: '10' },
 ];

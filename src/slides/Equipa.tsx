@@ -78,7 +78,7 @@ export function Equipa({ aoAvancar, aoVoltar }: Props) {
             Voltar
           </button>
           <button className="cta cta--principal" onClick={aoAvancar}>
-            Voltar à capa
+            Ver o pedido
           </button>
         </div>
       </div>

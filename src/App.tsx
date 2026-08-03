@@ -5,8 +5,10 @@ import { Equipa } from './slides/Equipa';
 import { Mercado } from './slides/Mercado';
 import { Monetizacao } from './slides/Monetizacao';
 import { OJogo } from './slides/OJogo';
+import { Pedido } from './slides/Pedido';
 import { Problema } from './slides/Problema';
 import { Roadmap } from './slides/Roadmap';
+import { Visao } from './slides/Visao';
 import { SLIDES, type SlideId } from './slides/tipos';
 
 export default function App() {
@@ -59,7 +61,9 @@ export default function App() {
       {slide === 'concorrencia' && <Concorrencia aoAvancar={avancar} aoVoltar={voltar} />}
       {slide === 'monetizacao' && <Monetizacao aoAvancar={avancar} aoVoltar={voltar} />}
       {slide === 'roadmap' && <Roadmap aoAvancar={avancar} aoVoltar={voltar} />}
-      {slide === 'equipa' && <Equipa aoAvancar={() => irPara('capa')} aoVoltar={voltar} />}
+      {slide === 'equipa' && <Equipa aoAvancar={avancar} aoVoltar={voltar} />}
+      {slide === 'pedido' && <Pedido aoAvancar={avancar} aoVoltar={voltar} />}
+      {slide === 'visao' && <Visao aoAvancar={() => irPara('capa')} aoVoltar={voltar} />}
     </div>
   );
 }

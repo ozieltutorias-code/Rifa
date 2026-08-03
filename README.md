@@ -13,7 +13,7 @@ npm run dev
 
 ## Estado atual
 
-Pitch visual com oito slides:
+Pitch visual com dez slides:
 
 1. **Capa** — marca e promessa
 2. **O problema** — culpa do ecrã, edugames abandonados, lacuna STEM
@@ -23,7 +23,9 @@ Pitch visual com oito slides:
 6. **Monetização** — B2C premium, licenças escolares, DLCs, parcerias, merch
 7. **Roadmap** — 18 meses, R$ 450.000 até ao lançamento
 8. **Equipa** — fundador definido; Unity, arte, som, ciência e QA a juntar-se
+9. **O pedido** — R$ 450 mil semente, fontes, uso dos recursos, break-even
+10. **Visão final** — citação, contacto e estado do projeto
 
 ## Próximo
 
-Continuar o deck / GDD e transformar isto no protótipo jogável.
+Continuar o GDD e transformar isto no protótipo jogável.
