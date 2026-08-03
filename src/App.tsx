@@ -17,6 +17,7 @@ import { MapaEstelar } from './roteiro/MapaEstelar';
 import { Movimentacao } from './roteiro/Movimentacao';
 import { Orbita } from './roteiro/Orbita';
 import { Recompensas } from './roteiro/Recompensas';
+import { Regras } from './roteiro/Regras';
 import { Scanner } from './roteiro/Scanner';
 import { ROTEIRO, type RoteiroId } from './roteiro/tipos';
 

@@ -77,3 +77,16 @@
 | Figurinhas desbloqueadas | **2** (Terra, ISS) |
 | Conquista | **Primeiro Passo nas Estrelas** |
 | Habilidade desbloqueada | **Raio Trator** |
+
+---
+
+## Regras de design do tutorial
+
+| Regra | Descrição |
+|---|---|
+| Impossível perder | Sem Game Over; EVA dá dicas gentis |
+| Sem texto longo | Áudio (EVA) + popups curtos |
+| Progressão natural | Ensina a mecânica quando o jogador precisa dela |
+| Acessibilidade | Legendas grandes, áudio, cores daltonismo-friendly |
+| Duração máxima | 10 minutos |
+| Gancho emocional | Fecha com “momento uau” que faz querer continuar |

@@ -64,7 +64,7 @@ export function Recompensas({ aoAvancar, aoVoltar }: Props) {
             Voltar
           </button>
           <button className="cta cta--principal" onClick={aoAvancar}>
-            Voltar ao início
+            Ver as regras de design
           </button>
         </div>
       </div>

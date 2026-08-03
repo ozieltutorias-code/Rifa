@@ -247,6 +247,13 @@ button {
     linear-gradient(150deg, #071018 0%, #152436 50%, #0a1520 100%);
 }
 
+.slide__fundo--regras {
+  background:
+    radial-gradient(ellipse 50% 45% at 80% 20%, rgba(159, 212, 224, 0.14), transparent 55%),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(231, 192, 122, 0.1), transparent 50%),
+    linear-gradient(155deg, #060e16 0%, #111f2e 52%, #0a141e 100%);
+}
+
 .slide__fundo--problema::after,
 .slide__fundo--jogo::after,
 .slide__fundo--mercado::after,
@@ -263,7 +270,8 @@ button {
 .slide__fundo--scanner::after,
 .slide__fundo--orbita::after,
 .slide__fundo--mapa::after,
-.slide__fundo--recompensas::after {
+.slide__fundo--recompensas::after,
+.slide__fundo--regras::after {
   content: '';
   position: absolute;
   inset: 0;

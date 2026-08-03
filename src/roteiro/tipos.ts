@@ -6,7 +6,8 @@ export type RoteiroId =
   | 'scanner'
   | 'orbita'
   | 'mapa'
-  | 'recompensas';
+  | 'recompensas'
+  | 'regras';
 
 export const ROTEIRO: { id: RoteiroId; rotulo: string }[] = [
   { id: 'missao', rotulo: '01' },
@@ -17,4 +18,5 @@ export const ROTEIRO: { id: RoteiroId; rotulo: string }[] = [
   { id: 'orbita', rotulo: '06' },
   { id: 'mapa', rotulo: '07' },
   { id: 'recompensas', rotulo: '08' },
+  { id: 'regras', rotulo: '09' },
 ];
