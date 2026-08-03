@@ -1074,6 +1074,22 @@ button {
   animation: entrar 1s ease 0.22s forwards;
 }
 
+.capa__marca--missao {
+  font-size: clamp(34px, 7.5vw, 72px);
+}
+
+.missao-meta--capa {
+  margin-top: 22px;
+  max-width: 360px;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: entrar 1s ease 0.55s forwards;
+}
+
+.missao-meta--capa strong {
+  color: #fff8eb;
+}
+
 .capa__headline {
   margin: 14px 0 0;
   font-family: var(--fonte-marca);
