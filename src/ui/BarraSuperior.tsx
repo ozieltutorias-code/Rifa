@@ -13,7 +13,7 @@ export function BarraSuperior() {
   return (
     <header className="barra-superior">
       <div className="barra-superior__titulo">
-        <span className="marca">Sistema Solar</span>
+        <span className="marca">Astrojornada</span>
         <span className="cenario-atual">
           <span aria-hidden="true">{cenario.icone}</span> {cenario.nome}
         </span>

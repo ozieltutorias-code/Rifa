@@ -40,9 +40,9 @@ export default function App() {
   }, [alternarReproducao]);
 
   return (
-    <div className="aplicacao">
+    <div className={`aplicacao${mostrarIntroducao ? ' aplicacao--capa' : ''}`}>
       <Visualizacao />
-      <BarraSuperior />
+      {!mostrarIntroducao && <BarraSuperior />}
 
       {/*
         Em ecrãs largos este contentor desaparece com display:contents e cada
@@ -50,6 +50,7 @@ export default function App() {
         coluna encostada ao fundo, o que impede painel, separadores e controlos
         de se taparem uns aos outros seja qual for a altura que ocupem.
       */}
+      {!mostrarIntroducao && (
       <div className={`empilhado${cutsceneAtiva ? ' empilhado--oculto' : ''}`}>
         {painel && (
           <aside className="painel">
@@ -84,6 +85,7 @@ export default function App() {
 
         <Controlos />
       </div>
+      )}
 
       <CutsceneOverlay />
       {mostrarIntroducao && <Introducao />}
