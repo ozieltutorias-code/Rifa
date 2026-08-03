@@ -240,6 +240,13 @@ button {
     linear-gradient(155deg, #050d14 0%, #121f2e 55%, #08131c 100%);
 }
 
+.slide__fundo--recompensas {
+  background:
+    radial-gradient(ellipse 55% 50% at 25% 25%, rgba(231, 192, 122, 0.2), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 90% 70%, rgba(159, 212, 224, 0.12), transparent 50%),
+    linear-gradient(150deg, #071018 0%, #152436 50%, #0a1520 100%);
+}
+
 .slide__fundo--problema::after,
 .slide__fundo--jogo::after,
 .slide__fundo--mercado::after,
@@ -255,7 +262,8 @@ button {
 .slide__fundo--inercia::after,
 .slide__fundo--scanner::after,
 .slide__fundo--orbita::after,
-.slide__fundo--mapa::after {
+.slide__fundo--mapa::after,
+.slide__fundo--recompensas::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -982,6 +990,49 @@ button {
   padding-top: 4px;
 }
 
+/* ------------------------------------------------------------- recompensas */
+
+.recompensas {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 720px;
+  border-top: 1px solid rgba(244, 239, 230, 0.14);
+}
+
+.recompensa {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.9fr) minmax(0, 1.4fr) minmax(0, 1.1fr);
+  gap: 10px 18px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.1);
+}
+
+.recompensa__tipo {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gelo);
+}
+
+.recompensa__valor {
+  font-family: var(--fonte-marca);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ouro);
+}
+
+.recompensa__detalhe {
+  font-size: 13.5px;
+  color: var(--papel-suave);
+}
+
 @keyframes pulso-cta {
   0%,
   100% {
@@ -1293,5 +1344,10 @@ button {
 
   .scan-item__xp {
     padding-top: 0;
+  }
+
+  .recompensa {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }

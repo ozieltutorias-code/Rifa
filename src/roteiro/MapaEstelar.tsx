@@ -44,7 +44,7 @@ export function MapaEstelar({ aoAvancar, aoVoltar }: Props) {
             Voltar
           </button>
           <button className="cta cta--principal" onClick={aoAvancar}>
-            Voltar ao início
+            Ver as recompensas
           </button>
         </div>
       </div>

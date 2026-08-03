@@ -16,6 +16,7 @@ import { Inercia } from './roteiro/Inercia';
 import { MapaEstelar } from './roteiro/MapaEstelar';
 import { Movimentacao } from './roteiro/Movimentacao';
 import { Orbita } from './roteiro/Orbita';
+import { Recompensas } from './roteiro/Recompensas';
 import { Scanner } from './roteiro/Scanner';
 import { ROTEIRO, type RoteiroId } from './roteiro/tipos';
 
@@ -133,8 +134,9 @@ export default function App() {
             <Scanner aoAvancar={avancar} aoVoltar={voltar} />
           )}
           {roteiro === 'orbita' && <Orbita aoAvancar={avancar} aoVoltar={voltar} />}
-          {roteiro === 'mapa' && (
-            <MapaEstelar aoAvancar={() => irRoteiro('missao')} aoVoltar={voltar} />
+          {roteiro === 'mapa' && <MapaEstelar aoAvancar={avancar} aoVoltar={voltar} />}
+          {roteiro === 'recompensas' && (
+            <Recompensas aoAvancar={() => irRoteiro('missao')} aoVoltar={voltar} />
           )}
         </>
       )}

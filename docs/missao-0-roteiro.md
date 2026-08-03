@@ -65,3 +65,15 @@
 - **Input:** **M** abre o mapa 3D
 - Sistema Solar em tempo real; só Terra e Lua iluminadas
 - Botão: **Iniciar Missão 1 — A Face Oculta da Lua**
+
+---
+
+## Resumo de recompensas
+
+| Recompensa | Quantidade |
+|---|---|
+| Matéria Escura | **75 pontos** |
+| Entradas na Enciclopédia | **3** (Estação, Satélite, Detrito) |
+| Figurinhas desbloqueadas | **2** (Terra, ISS) |
+| Conquista | **Primeiro Passo nas Estrelas** |
+| Habilidade desbloqueada | **Raio Trator** |
