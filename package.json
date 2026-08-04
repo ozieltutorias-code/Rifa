@@ -1,0 +1,34 @@
+{
+  "name": "astrojornada",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Astrojornada: Além das Estrelas — jogo de edutainment / simulação espacial / aventura.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tipos": "tsc --noEmit",
+    "deploy": "npm run build && firebase deploy --only hosting",
+    "firebase:login": "firebase login",
+    "site:publicar": "npm run build && rm -rf site && cp -a dist site && rm -f site/downloads/astrojornada-imagens.zip"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ozieltutorias-code/Rifa.git"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "playwright": "^1.62.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.0",
+    "firebase-tools": "^15.25.1"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}

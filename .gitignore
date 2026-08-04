@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+.firebase/
+*.local
+.DS_Store
+capturas/
+.env
+
+# Pacotes gerados para download
+public/downloads/*.zip
+!public/downloads/.gitkeep
+dist/

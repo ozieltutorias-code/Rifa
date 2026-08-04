@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#071018" />
+    <title>Missão 0 — O Despertar do Comandante · Astrojornada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Sora:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #071018;
+        --ink-2: #0d1b2a;
+        --gold: #e8c27a;
+        --ice: #b8d4e8;
+        --mist: rgba(232, 240, 248, 0.78);
+        --line: rgba(232, 194, 122, 0.28);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(120% 80% at 50% -10%, #1a3a55 0%, transparent 55%),
+          radial-gradient(80% 50% at 100% 100%, #1a2840 0%, transparent 45%),
+          linear-gradient(180deg, var(--ink-2), var(--ink));
+        color: #eef4fa;
+        font-family: Sora, sans-serif;
+        line-height: 1.55;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,.45) 0, transparent 100%),
+          radial-gradient(1px 1px at 80px 120px, rgba(255,255,255,.35) 0, transparent 100%),
+          radial-gradient(1.5px 1.5px at 160px 80px, rgba(255,255,255,.25) 0, transparent 100%);
+        background-size: 220px 180px;
+        opacity: 0.45;
+      }
+      main {
+        position: relative;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 4rem;
+      }
+      .marca {
+        font-family: Syne, sans-serif;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-size: 0.78rem;
+        margin: 0 0 0.75rem;
+      }
+      h1 {
+        font-family: Syne, sans-serif;
+        font-size: clamp(2rem, 8vw, 3.2rem);
+        line-height: 1.05;
+        margin: 0 0 0.35rem;
+        font-weight: 800;
+      }
+      .sub {
+        font-family: Syne, sans-serif;
+        font-size: clamp(1.15rem, 4vw, 1.5rem);
+        color: var(--ice);
+        margin: 0 0 1rem;
+        font-weight: 700;
+      }
+      .apoio { color: var(--mist); margin: 0 0 1.5rem; }
+      .meta {
+        display: grid;
+        gap: 0.65rem;
+        margin: 0 0 2rem;
+        padding: 0;
+        list-style: none;
+      }
+      .meta li {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-top: 1px solid var(--line);
+        padding-top: 0.55rem;
+        font-size: 0.92rem;
+      }
+      .meta span { color: var(--mist); }
+      .meta strong { color: #fff; font-weight: 600; text-align: right; }
+      section {
+        margin: 0 0 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(184, 212, 232, 0.15);
+      }
+      h2 {
+        font-family: Syne, sans-serif;
+        font-size: 1.25rem;
+        margin: 0 0 0.75rem;
+        font-weight: 700;
+      }
+      h2 em {
+        font-style: normal;
+        color: var(--gold);
+      }
+      p, li { color: var(--mist); }
+      ul, ol { padding-left: 1.15rem; margin: 0.35rem 0 0.75rem; }
+      li { margin: 0.3rem 0; }
+      blockquote {
+        margin: 0.75rem 0;
+        padding: 0.85rem 1rem;
+        border-left: 3px solid var(--gold);
+        background: rgba(7, 16, 24, 0.45);
+        color: #f2f7fb;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.35rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      th, td {
+        text-align: left;
+        padding: 0.55rem 0.35rem;
+        border-bottom: 1px solid rgba(184, 212, 232, 0.12);
+        vertical-align: top;
+      }
+      th { color: var(--gold); font-weight: 600; }
+      .cta {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.85rem 1.1rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #e8c27a, #c9a15a);
+        color: #1a1205;
+        text-decoration: none;
+        font-weight: 700;
+        font-family: Syne, sans-serif;
+      }
+      footer {
+        margin-top: 2.5rem;
+        color: rgba(232, 240, 248, 0.5);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="marca">Astrojornada · Entregável 2/3</p>
+      <h1>Missão 0</h1>
+      <p class="sub">O Despertar do Comandante</p>
+      <p class="apoio">
+        Tutorial de 8–10 minutos na Estação Orbital Terra. Ensina todas as mecânicas
+        principais — sem parecer um tutorial.
+      </p>
+
+      <ul class="meta">
+        <li><span>Cenário</span><strong>Estação Orbital · órbita baixa</strong></li>
+        <li><span>Duração</span><strong>8 a 10 minutos</strong></li>
+        <li><span>Ano</span><strong>2187 · Programa Horizon</strong></li>
+        <li><span>Guia</span><strong>EVA · Entidade Virtual de Astronavegação</strong></li>
+      </ul>
+
+      <section>
+        <p class="tag">Abertura · cutscene · 45s</p>
+        <h2>Tela preta. Respiração no capacete. <em>Fade in — a Terra pela janela.</em></h2>
+        <ol>
+          <li>Tela preta. Som de respiração no capacete.</li>
+          <li>EVA: “Diário de bordo. Ano de 2187. Registro automático iniciado.”</li>
+          <li>Fade in — cockpit em 1ª pessoa, Terra pela janela, Sol nos hologramas.</li>
+          <li>EVA apresenta-se e o Programa Horizon.</li>
+          <li>Holograma 3D da nave a girar (motores em destaque).</li>
+          <li>Botão no jogo: <strong>ESTOU PRONTO</strong></li>
+        </ol>
+      </section>
+
+      <section>
+        <p class="tag">Parte 1 · 2 min</p>
+        <h2>Movimentação básica</h2>
+        <blockquote>“No espaço, não existe ‘cima’ ou ‘baixo’ como na Terra. Você é livre para ir em qualquer direção.” — EVA</blockquote>
+        <ul>
+          <li><strong>Input:</strong> W A S D</li>
+          <li><strong>Objetivo:</strong> mover-se ao redor da estação + 3 anéis holográficos</li>
+          <li><strong>Feedback:</strong> partículas azuis nos motores, som de propulsão, paralaxe</li>
+          <li><strong>Idle 10s:</strong> “Pressione W para ir para frente”</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tag">Parte 2 · 2 min</p>
+        <h2>Aceleração, freio e inércia</h2>
+        <ul>
+          <li><strong>Input:</strong> SHIFT acelera · ESPAÇO trava</li>
+          <li><strong>Objetivo:</strong> acelerar até 3 zonas e parar dentro delas (fácil → média → pequena)</li>
+          <li><strong>Ciência:</strong> inércia no vácuo (1.ª Lei de Newton), sem jargão no modo criança</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tag">Parte 3 · 2 min</p>
+        <h2>Scanner científico</h2>
+        <ul>
+          <li><strong>Input:</strong> apontar + segurar <strong>E</strong> (~2s)</li>
+          <li><strong>Loop:</strong> dados → Enciclopédia Galáctica + Matéria Escura</li>
+          <li>Estação Horizon (+10) · satélite geoestacionário (+10) · detrito (+5)</li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tag">Parte 4 · 3 min · momento uau</p>
+        <h2>Gravidade e órbita</h2>
+        <blockquote>“Um satélite científico saiu de órbita e está caindo em direção à Terra. Precisamos reposicioná-lo. Rápido!” — EVA</blockquote>
+        <ul>
+          <li>Radar marca o satélite · <strong>Q</strong> ativa o Raio Trator</li>
+          <li>Empurrar até à linha holográfica verde · órbita estável a 3,07 km/s</li>
+          <li>Lei de Kepler: Lua 27 dias vs Estação 90 min</li>
+          <li><strong>Momento uau:</strong> câmara afasta — Terra, satélite, Estação, Sol</li>
+          <li>Recompensa: <strong>+50 Matéria Escura</strong></li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tag">Parte 5 · 1 min</p>
+        <h2>Mapa estelar</h2>
+        <ul>
+          <li><strong>M</strong> abre o mapa 3D do Sistema Solar</li>
+          <li>Só Terra e Lua iluminadas no início</li>
+          <li>Botão: <strong>Iniciar Missão 1 — A Face Oculta da Lua</strong></li>
+        </ul>
+      </section>
+
+      <section>
+        <p class="tag">Recompensas</p>
+        <h2>Missão 0 concluída</h2>
+        <table>
+          <thead>
+            <tr><th>Recompensa</th><th>Quantidade</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Matéria Escura</td><td><strong>75 pontos</strong></td></tr>
+            <tr><td>Enciclopédia</td><td><strong>3</strong> entradas</td></tr>
+            <tr><td>Figurinhas</td><td><strong>2</strong> (Terra, ISS)</td></tr>
+            <tr><td>Conquista</td><td><strong>Primeiro Passo nas Estrelas</strong></td></tr>
+            <tr><td>Habilidade</td><td><strong>Raio Trator</strong></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <p class="tag">Design</p>
+        <h2>Seis regras do tutorial</h2>
+        <ol>
+          <li><strong>Impossível perder</strong> — sem Game Over; EVA dá dicas gentis</li>
+          <li><strong>Sem texto longo</strong> — áudio (EVA) + popups curtos</li>
+          <li><strong>Progressão natural</strong> — ensina quando o jogador precisa</li>
+          <li><strong>Acessibilidade</strong> — legendas, áudio, cores amigáveis a daltonismo</li>
+          <li><strong>Duração máxima</strong> — 10 minutos</li>
+          <li><strong>Gancho emocional</strong> — fecha com “momento uau”</li>
+        </ol>
+      </section>
+
+      <a class="cta" href="./">Voltar ao site Astrojornada</a>
+      <footer>Astrojornada: Além das Estrelas · Roteiro Missão 0</footer>
+    </main>
+  </body>
+</html>
