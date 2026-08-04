@@ -4,13 +4,17 @@ Jogo de edutainment / simulação espacial / aventura.
 
 > Onde a ciência se torna a maior aventura do universo.
 
-## Link definitivo (roteiro)
+## Ver o roteiro online
 
-Abre no telemóvel ou PC:
+Enquanto o Firebase / GitHub Pages não estiver ligado, usa o link público do preview (ver mensagem do agente).
 
-**https://cdn.jsdelivr.net/gh/ozieltutorias-code/Rifa@cursor/astrojornada-game-50be/site/index.html#/roteiro/missao**
+No PC, depois de `npm run dev`:
 
-Capa / pitch: https://cdn.jsdelivr.net/gh/ozieltutorias-code/Rifa@cursor/astrojornada-game-50be/site/index.html
+**http://localhost:5173/#/roteiro/missao**
+
+Para link permanente: ativa GitHub Pages em  
+https://github.com/ozieltutorias-code/Rifa/settings/pages  
+(Source: **GitHub Actions**) — ou faz deploy Firebase (`docs/GUIA-FIREBASE.md`).
 
 Texto em Markdown: [`docs/missao-0-roteiro.md`](docs/missao-0-roteiro.md)
 
