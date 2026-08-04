@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "tipos": "tsc --noEmit",
     "deploy": "npm run build && firebase deploy --only hosting",
-    "firebase:login": "firebase login"
+    "firebase:login": "firebase login",
+    "site:publicar": "npm run build && rm -rf site && cp -a dist site && rm -f site/downloads/astrojornada-imagens.zip"
   },
   "repository": {
     "type": "git",

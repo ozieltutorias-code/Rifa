@@ -4,6 +4,16 @@ Jogo de edutainment / simulação espacial / aventura.
 
 > Onde a ciência se torna a maior aventura do universo.
 
+## Link definitivo (roteiro)
+
+Abre no telemóvel ou PC:
+
+**https://cdn.jsdelivr.net/gh/ozieltutorias-code/Rifa@cursor/astrojornada-game-50be/site/index.html#/roteiro/missao**
+
+Capa / pitch: https://cdn.jsdelivr.net/gh/ozieltutorias-code/Rifa@cursor/astrojornada-game-50be/site/index.html
+
+Texto em Markdown: [`docs/missao-0-roteiro.md`](docs/missao-0-roteiro.md)
+
 ## Correr no PC
 
 ```bash
@@ -14,7 +24,8 @@ npm install
 npm run dev
 ```
 
-Na capa: **Ver o pitch**, **Missão 0 · Roteiro**, **Protótipo Unity** ou **Baixar scripts**.
+Na capa: **Ver o pitch**, **Missão 0 · Roteiro**, **Protótipo Unity** ou **Baixar scripts**.  
+Link direto local: http://localhost:5173/#/roteiro/missao
 
 ## Publicar no Firebase (Hosting)
 

@@ -25,11 +25,40 @@ import { PROTOTIPO, type PrototipoId } from './prototipo/tipos';
 
 type Modo = 'pitch' | 'roteiro' | 'prototipo';
 
+function lerHash(): { modo: Modo; slide: SlideId; roteiro: RoteiroId; prototipo: PrototipoId } {
+  const bruto = window.location.hash.replace(/^#\/?/, '');
+  const [modoBruto = 'pitch', idBruto = ''] = bruto.split('/');
+  if (modoBruto === 'roteiro') {
+    const id = (ROTEIRO.some((s) => s.id === idBruto) ? idBruto : 'missao') as RoteiroId;
+    return { modo: 'roteiro', slide: 'capa', roteiro: id, prototipo: 'lista' };
+  }
+  if (modoBruto === 'prototipo') {
+    return { modo: 'prototipo', slide: 'capa', roteiro: 'missao', prototipo: 'lista' };
+  }
+  const id = (SLIDES.some((s) => s.id === idBruto) ? idBruto : 'capa') as SlideId;
+  return { modo: 'pitch', slide: id, roteiro: 'missao', prototipo: 'lista' };
+}
+
+function escreverHash(modo: Modo, slide: SlideId, roteiro: RoteiroId) {
+  const alvo =
+    modo === 'roteiro'
+      ? `#/roteiro/${roteiro}`
+      : modo === 'prototipo'
+        ? '#/prototipo'
+        : slide === 'capa'
+          ? '#/'
+          : `#/pitch/${slide}`;
+  if (window.location.hash !== alvo) {
+    window.history.replaceState(null, '', alvo);
+  }
+}
+
 export default function App() {
-  const [modo, definirModo] = useState<Modo>('pitch');
-  const [slide, definirSlide] = useState<SlideId>('capa');
-  const [roteiro, definirRoteiro] = useState<RoteiroId>('missao');
-  const [prototipo, definirPrototipo] = useState<PrototipoId>('lista');
+  const inicial = lerHash();
+  const [modo, definirModo] = useState<Modo>(inicial.modo);
+  const [slide, definirSlide] = useState<SlideId>(inicial.slide);
+  const [roteiro, definirRoteiro] = useState<RoteiroId>(inicial.roteiro);
+  const [prototipo, definirPrototipo] = useState<PrototipoId>(inicial.prototipo);
 
   const lista =
     modo === 'pitch' ? SLIDES : modo === 'roteiro' ? ROTEIRO : PROTOTIPO;
@@ -67,6 +96,22 @@ export default function App() {
     else if (modo === 'roteiro') definirRoteiro(anterior.id as RoteiroId);
     else definirPrototipo(anterior.id as PrototipoId);
   }, [indice, lista, modo]);
+
+  useEffect(() => {
+    escreverHash(modo, slide, roteiro);
+  }, [modo, slide, roteiro]);
+
+  useEffect(() => {
+    const aoHash = () => {
+      const lido = lerHash();
+      definirModo(lido.modo);
+      definirSlide(lido.slide);
+      definirRoteiro(lido.roteiro);
+      definirPrototipo(lido.prototipo);
+    };
+    window.addEventListener('hashchange', aoHash);
+    return () => window.removeEventListener('hashchange', aoHash);
+  }, []);
 
   useEffect(() => {
     const aoTeclar = (e: KeyboardEvent) => {
