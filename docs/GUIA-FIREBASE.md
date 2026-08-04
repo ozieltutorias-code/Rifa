@@ -40,9 +40,13 @@ npm run deploy
 
 No fim aparece um URL tipo:
 
-`https://SEU-PROJETO-FIREBASE.web.app`
+`https://SEU-PROJETO.web.app`
 
 É esse link que partilhas / abres no telemóvel.
+
+- Roteiro direto: `https://SEU-PROJETO.web.app/roteiro.html`
+- Site (capa): `https://SEU-PROJETO.web.app/`
+- Roteiro no app: `https://SEU-PROJETO.web.app/#/roteiro/missao`
 
 ## 4. Dia a dia (subir alterações)
 
